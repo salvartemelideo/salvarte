@@ -109,6 +109,20 @@ button.chip{cursor:pointer}
 .linkbox{display:flex;gap:8px;align-items:center}
 .linkbox input{font-family:ui-monospace,monospace;font-size:12px;background:#FAF8F6}
 .pie{color:var(--gris2);font-size:11.5px;margin-top:18px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin-bottom:14px;overflow-x:auto}
+.tabs a{padding:9px 14px;cursor:pointer;font-weight:600;color:var(--gris);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--rojo);border-bottom-color:var(--rojo)}
+.aviso-env{background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;padding:10px 12px;font-size:13px;color:#93370D;margin:12px 0}
+.previa-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.previa-cab h2{margin:0}
+.previa-meta{font-size:12px;color:var(--gris);margin-bottom:8px;line-height:1.5}
+iframe.previa{width:100%;height:520px;border:1px solid var(--borde);border-radius:10px;background:#FFF9F5}
+.lista-dest{max-height:220px;overflow:auto;border:1px solid var(--borde);border-radius:9px;margin-top:10px}
+.lista-dest label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 10px;border-bottom:1px solid #F0EBE7;font-size:13px;color:var(--negro);font-weight:400;cursor:pointer}
+.lista-dest label span{color:var(--gris);font-size:11.5px;margin-left:auto}
+.barra-env{position:sticky;top:0;z-index:5;background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;color:#93370D;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.barra-env a{cursor:pointer;font-weight:600;color:#93370D;text-decoration:underline}
+input.chk{width:16px;height:16px;accent-color:var(--rojo);cursor:pointer}
 /* Tarjetas para el celular (asistencia) */
 .cards-cel{display:none}
 .persona{background:#fff;border:1px solid var(--borde);border-radius:11px;padding:12px;margin-bottom:8px}
@@ -362,7 +376,7 @@ function verInicio() {
     }
     h += '<div class="card"><h2>Próximos cursos</h2>' + tablaProximos(d.proximos) + '</div></div><div>';
     h += '<div class="card"><h2>Para hacer hoy</h2><div class="lista-hacer">' + (d.paraHacer.length ? d.paraHacer.map(function (x, i) {
-      var ico = x.tipo === 'alerta' ? '<span class="ico" style="background:var(--rojo)">!</span>' : x.tipo === 'ok' ? '<span class="ico" style="background:var(--rojo)">✓</span>' : '<span class="ico" style="background:var(--gris2)">i</span>';
+      var ico = x.tipo === 'alerta' ? '<span class="ico" style="background:var(--rojo)">!</span>' : x.tipo === 'mail' ? '<span class="ico" style="background:var(--rojo)">@</span>' : x.tipo === 'ok' ? '<span class="ico" style="background:var(--rojo)">✓</span>' : '<span class="ico" style="background:var(--gris2)">i</span>';
       return '<div>' + ico + '<span class="tx">' + esc(x.texto) + '</span><a onclick="accionHacer(' + i + ')">' + esc(x.accion) + '</a></div>';
     }).join('') : '<p class="vacio">Nada pendiente. ¡Bien!</p>') + '</div></div>';
     h += '<div class="card"><h2>Últimos mails enviados</h2>' + (d.mails.length ? '<table class="tabla">' + d.mails.map(function (m) {
@@ -505,20 +519,25 @@ function verInscriptos(fechaId) {
       return;
     }
     var f = d.fecha;
+    if (S.selFecha !== f.id) { S.sel = {}; S.selFecha = f.id; }
     var h = '<div class="selfecha"><select onchange="ir(\'inscriptos\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
     h += '<div class="cab"><div><h1>' + esc(f.curso) + '</h1><div class="bajada">' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.institucion ? f.institucion + ' · ' : '') + (f.lugar || 'lugar a confirmar')) + ' · ' + f.ocupados + ' de ' + f.cupo + ' lugares' + (f.espera ? ' · ' + f.espera + ' en espera' : '') + '</div></div>';
-    if (esAdmin) h += '<div class="acciones"><button class="btn" onclick="modalLink(\'' + f.id + '\')">Link de inscripción</button><button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Inscribir</button></div>';
+    if (esAdmin) h += '<div class="acciones"><button class="btn" onclick="modalLink(\'' + f.id + '\')">Link de inscripción</button><button class="btn" onclick="exportarInscriptos()">Exportar</button><button class="btn" onclick="ir(\'mails\',{tab:\'enviar\',fechaId:\'' + f.id + '\'})">Enviar mail</button><button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Inscribir</button></div>';
     h += '</div>';
 
     var conf = d.filas.filter(function (x) { return x.estado === 'Confirmada'; });
     var esp = d.filas.filter(function (x) { return x.estado === 'Lista de espera'; });
-    if (esAdmin) h += '<div class="barra-sel">Tocá los estados para cambiarlos: <b>Pago</b> (Debe → Seña → Pagó), <b>Asistió</b> y <b>Evaluación</b>. El envío de mails a varios llega en la Etapa 2.</div>';
+    var nSel = Object.keys(S.sel).length;
+    if (esAdmin && nSel) h += '<div class="barra-env"><b>' + nSel + (nSel === 1 ? ' seleccionada' : ' seleccionadas') + '</b> → Enviar mail: ' +
+      [['recordatorio_pago', 'Recordatorio de pago'], ['material', 'Material del curso'], ['recordatorio_48', 'Recordatorio'], ['encuesta', 'Encuesta'], ['confirmacion', 'Confirmación']].map(function (o) { return '<a onclick="enviarSeleccion(\'' + o[0] + '\')">' + o[1] + '</a>'; }).join(' · ') +
+      ' <a style="margin-left:auto" onclick="S.sel={};redibujarInscriptos()">Quitar selección</a></div>';
+    else if (esAdmin) h += '<div class="barra-sel">Tocá los estados para cambiarlos: <b>Pago</b> (Debe → Seña → Pagó), <b>Asistió</b> y <b>Evaluación</b>. Marcá personas con la casilla para mandarles un mail a todas juntas.</div>';
 
     if (!conf.length) h += '<div class="card vacio">Todavía no hay inscriptos en esta fecha.' + (esAdmin ? ' Compartí el link de inscripción o cargalos con «+ Inscribir».' : '') + '</div>';
     else {
-      h += '<div class="card scroll tabla-escritorio" style="padding:0"><table class="tabla"><tr><th>Apellido y nombre</th><th>DNI</th>' + (esAdmin ? '<th>Teléfono</th><th>Mail</th><th>Origen</th><th>Pago</th>' : '') + '<th>Asistió</th><th>Evaluación</th>' + (esAdmin ? '<th>Certificado</th><th></th>' : '') + '</tr>' +
+      h += '<div class="card scroll tabla-escritorio" style="padding:0"><table class="tabla"><tr>' + (esAdmin ? '<th style="width:28px"><input type="checkbox" class="chk" title="Marcar todos" onclick="marcarTodos(this.checked)"' + (conf.length && Object.keys(S.sel).length === conf.length ? ' checked' : '') + '></th>' : '') + '<th>Apellido y nombre</th><th>DNI</th>' + (esAdmin ? '<th>Teléfono</th><th>Mail</th><th>Origen</th><th>Pago</th>' : '') + '<th>Asistió</th><th>Evaluación</th>' + (esAdmin ? '<th>Certificado</th><th></th>' : '') + '</tr>' +
         conf.map(function (x) {
-          return '<tr><td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '</td><td>' + esc(x.dni) + '</td>' +
+          return '<tr>' + (esAdmin ? '<td><input type="checkbox" class="chk"' + (S.sel[x.id] ? ' checked' : '') + ' onclick="marcar(\'' + x.id + '\',this.checked)"></td>' : '') + '<td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '</td><td>' + esc(x.dni) + '</td>' +
             (esAdmin ? '<td>' + esc(x.whatsapp) + '</td><td style="font-size:12.5px">' + esc(x.mail) + '</td><td>' + chipOrigen(x.origen) + '</td><td>' + btnPago(x) + '</td>' : '') +
             '<td>' + btnAsistio(x) + '</td><td>' + btnEval(x) + '</td>' +
             (esAdmin ? '<td>' + (x.estadoACES ? '<span class="chip c-amarillo">' + esc(x.estadoACES) + '</span>' : '<span class="chip c-gris">—</span>') + '</td><td style="white-space:nowrap"><button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button></td>' : '') + '</tr>';
@@ -539,6 +558,19 @@ function verInscriptos(fechaId) {
   }).catch(fallo);
 }
 
+function marcar(id, si) { if (si) S.sel[id] = 1; else delete S.sel[id]; redibujarInscriptos(); }
+function marcarTodos(si) { S.sel = {}; if (si) S.datos.insc.filas.forEach(function (x) { if (x.estado === 'Confirmada') S.sel[x.id] = 1; }); redibujarInscriptos(); }
+function enviarSeleccion(plantilla) { ir('mails', { tab: 'enviar', fechaId: S.datos.insc.fecha.id, ids: Object.keys(S.sel), plantilla: plantilla }); }
+function exportarInscriptos() {
+  var d = S.datos.insc, f = d.fecha;
+  var cols = ['Apellido', 'Nombre', 'DNI', 'Fecha nac.', 'Mail', 'WhatsApp', 'Localidad', 'Institución', 'Estado', 'Origen', 'Forma de pago', 'Pago', 'Asistió', 'Evaluación', 'Estado ACES'];
+  var filas = d.filas.map(function (x) { return [x.apellido, x.nombre, x.dni, x.fechaNac, x.mail, x.whatsapp, x.localidad, x.institucion, x.estado, x.origen, x.formaPago, x.pago, x.asistio, x.evaluacion, x.estadoACES]; });
+  var csv = [cols].concat(filas).map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'Inscriptos ' + f.cursoCorto + ' ' + f.dia + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Se descargó la planilla (se abre con Excel o Google Sheets)');
+}
 function btnPago(x) { return '<button class="chip ' + ({ 'Pagó': 'c-verde', 'Seña': 'c-amarillo' }[x.pago] || 'c-rojo') + '" onclick="ciclar(\'' + x.id + '\',\'Pago\')" title="Tocá para cambiar">' + esc(x.pago || 'Debe') + '</button>'; }
 function btnAsistio(x, grande) {
   var t = x.asistio === 'Sí' ? 'Asistió' : x.asistio === 'No' ? 'Ausente' : (grande ? 'Marcar asistencia' : '—');
@@ -633,23 +665,131 @@ function darBaja(insId) {
 }
 
 // ================= MAILS =================
-function verMails(clave) {
+function verMails(extra) {
+  var tab = (extra && extra.tab) || 'plantillas';
+  if (tab === 'enviar') return verEnviar(extra);
+  if (tab === 'registro') return verRegistro();
+  var clave = typeof extra === 'string' ? extra : (extra && extra.clave);
   api('plantillasListar').then(function (d) {
     S.datos.mails = d;
-    var sel = (typeof clave === 'string' && clave) || 'confirmacion';
-    var h = '<div class="cab"><div><h1>Mails predispuestos</h1><div class="bajada">Plantillas que editás una vez. Los datos entre llaves se completan solos. El texto entre ** ** sale en negrita.</div></div></div>';
+    var sel = clave || 'confirmacion';
+    var h = cabMails('plantillas');
     h += '<div class="cols" style="grid-template-columns:300px 1fr"><div class="card mail-lista">' + d.plantillas.map(function (p) {
-      return '<a class="' + (p.clave === sel ? 'on' : '') + '" onclick="verMails(\'' + p.clave + '\')"><b>' + esc(p.nombre) + '</b><span>' + esc(p.cuando) + '</span></a>';
+      return '<a class="' + (p.clave === sel ? 'on' : '') + '" onclick="verMails({clave:\'' + p.clave + '\'})"><b>' + esc(p.nombre) + '</b><span>' + esc(p.cuando) + '</span></a>';
     }).join('') + '</div><div class="card" id="editorMail"></div></div>';
     $('main').innerHTML = h;
     editorMail(sel);
   }).catch(fallo);
 }
+function cabMails(activa) {
+  return '<div class="cab"><div><h1>Mails</h1><div class="bajada">Plantillas que editás una vez y envíos a una o a muchas personas. Se mandan desde tu Gmail.</div></div></div>' +
+    '<div class="tabs">' + [['plantillas', 'Plantillas'], ['enviar', 'Enviar a varias personas'], ['registro', 'Registro de envíos']].map(function (t) {
+      return '<a class="' + (t[0] === activa ? 'on' : '') + '" onclick="ir(\'mails\',{tab:\'' + t[0] + '\'})">' + t[1] + '</a>';
+    }).join('') + '</div>';
+}
+
+// ---------- Enviar a varias personas ----------
+var FILTRO_DEF = { recordatorio_pago: 'deben', encuesta: 'asistieron', lista_espera: 'espera', informacion: 'avisos' };
+function verEnviar(extra) {
+  extra = extra || {};
+  api('envioOpciones').then(function (o) {
+    S.datos.envOp = o;
+    var plantilla = extra.plantilla || 'recordatorio_pago';
+    var ids = extra.ids || [];
+    S.env = { plantilla: plantilla, fechaId: extra.fechaId || (o.fechas[0] && o.fechas[0].id) || '', filtro: ids.length ? 'seleccionados' : (FILTRO_DEF[plantilla] || 'confirmados'), ids: ids, institucion: o.instituciones[0] || '', mails: '', cc: '', lista: [], idx: 0, excl: {} };
+    if (!o.fechas.length) { $('main').innerHTML = cabMails('enviar') + '<div class="card vacio">Primero creá una fecha de curso.</div>'; return; }
+    $('main').innerHTML = cabMails('enviar') + '<div class="cols" style="grid-template-columns:minmax(280px,1fr) 1.4fr"><div class="card" id="envForm"></div><div class="card" id="envPrevia"><div class="cargando">Cargando…</div></div></div>';
+    pintarFormEnvio(); cargarDestinatarios();
+  }).catch(fallo);
+}
+function filtrosPara(plantilla) {
+  var f = plantilla === 'informacion' ? ['avisos', 'manual'] : ['confirmados', 'deben', 'aprobados', 'asistieron', 'espera', 'institucion'];
+  if (S.env.ids.length && plantilla !== 'informacion') f.push('seleccionados');
+  return f;
+}
+function pintarFormEnvio() {
+  var o = S.datos.envOp, e = S.env;
+  var fl = filtrosPara(e.plantilla);
+  if (fl.indexOf(e.filtro) < 0) e.filtro = fl[0];
+  var h = '<h2>1 · Para quién</h2>' +
+    '<label>Plantilla</label><select onchange="cambiarEnv(\'plantilla\',this.value)">' + o.plantillas.map(function (p) { return '<option value="' + p.clave + '"' + (p.clave === e.plantilla ? ' selected' : '') + (p.bloqueada ? ' disabled' : '') + '>' + esc(p.nombre) + (p.bloqueada ? ' (' + esc(p.bloqueada.split(':')[0]) + ')' : '') + '</option>'; }).join('') + '</select>' +
+    '<label>Curso y fecha</label><select onchange="cambiarEnv(\'fechaId\',this.value)">' + o.fechas.map(function (f) { return '<option value="' + f.id + '"' + (f.id === e.fechaId ? ' selected' : '') + '>' + esc(f.texto) + '</option>'; }).join('') + '</select>' +
+    '<label>Filtro</label><select onchange="cambiarEnv(\'filtro\',this.value)">' + fl.map(function (k) { return '<option value="' + k + '"' + (k === e.filtro ? ' selected' : '') + '>' + esc(o.filtros[k]) + (k === 'seleccionados' ? ' (' + e.ids.length + ')' : '') + '</option>'; }).join('') + '</select>';
+  if (e.filtro === 'institucion') h += '<label>Institución</label><select onchange="cambiarEnv(\'institucion\',this.value)">' + (o.instituciones.length ? o.instituciones.map(function (i) { return '<option' + (i === e.institucion ? ' selected' : '') + '>' + esc(i) + '</option>'; }).join('') : '<option value="">(no hay instituciones cargadas)</option>') + '</select>';
+  if (e.filtro === 'manual') h += '<label>Mails (uno por renglón, con el nombre adelante si querés)</label><textarea id="envMails" style="min-height:110px" placeholder="María Sosa maria@ejemplo.com&#10;juan@ejemplo.com">' + esc(e.mails) + '</textarea><div style="text-align:right;margin-top:6px"><button class="btn chico" onclick="S.env.mails=$(\'envMails\').value;cargarDestinatarios()">Ver la lista</button></div>';
+  if (e.plantilla === 'informacion') h += '<p class="pie" style="margin-top:8px">Cada persona recibe la información de esta fecha y el botón «Quiero inscribirme». Si ya está cargada en el sistema, el formulario le abre con sus datos completos.</p>';
+  h += '<label>Con copia (opcional)</label><input type="email" id="envCc" value="' + esc(e.cc) + '" placeholder="Ej.: tu mail o el de la institución" onchange="S.env.cc=this.value">';
+  h += '<div id="envResumen"></div>';
+  $('envForm').innerHTML = h;
+}
+function cambiarEnv(k, v) {
+  S.env[k] = v;
+  if (k === 'plantilla') { S.env.filtro = (S.env.ids.length && v !== 'informacion') ? 'seleccionados' : (FILTRO_DEF[v] || 'confirmados'); }
+  if (k !== 'institucion') S.env.excl = {};
+  pintarFormEnvio(); cargarDestinatarios();
+}
+function opEnv() { var e = S.env; return { plantilla: e.plantilla, fechaId: e.fechaId, filtro: e.filtro, ids: e.ids, institucion: e.institucion, mails: e.mails, cc: ($('envCc') || {}).value || e.cc }; }
+function cargarDestinatarios() {
+  $('envResumen').innerHTML = '<p class="pie">Buscando destinatarios…</p>';
+  api('envioDestinatarios', opEnv()).then(function (r) {
+    S.env.lista = r.lista; S.env.idx = 0; S.env.cuota = r.cuota; S.env.adjunto = r.adjunto; S.env.sinMail = r.sinMail;
+    pintarResumen(); verPrevia();
+  }).catch(function (e) { $('envResumen').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; $('envPrevia').innerHTML = '<p class="vacio">' + esc(e.message) + '</p>'; });
+}
+function activos() { return S.env.lista.filter(function (x) { return !S.env.excl[x.key]; }); }
+function pintarResumen() {
+  var e = S.env, n = activos().length, cc = (($('envCc') || {}).value || '').trim();
+  var h = '<div class="aviso-env">Se enviarán <b>' + n + ' mail' + (n === 1 ? '' : 's') + '</b> (uno por persona)' + (cc ? ', con copia a ' + esc(cc) : '') + '.' + (e.cuota != null ? ' Mails disponibles hoy en tu Gmail: <b>' + e.cuota + '</b>.' : '') +
+    (e.sinMail ? '<br>' + e.sinMail + ' persona(s) no tienen mail cargado y quedan afuera.' : '') + (e.adjunto ? '<br>' + esc(e.adjunto) : '') + '</div>';
+  if (e.lista.length) h += '<div class="lista-dest">' + e.lista.map(function (x, i) {
+    return '<label><input type="checkbox" class="chk"' + (e.excl[x.key] ? '' : ' checked') + ' onchange="excluir(\'' + x.key + '\',!this.checked)">' + '<a onclick="event.preventDefault();S.env.idx=' + i + ';verPrevia()" style="cursor:pointer;color:inherit">' + esc(x.nombre) + '</a><span>' + esc(x.mail) + '</span></label>';
+  }).join('') + '</div>';
+  h += '<button class="btn rojo full" style="margin-top:12px" id="envBtn" onclick="enviarAhora()"' + (n ? '' : ' disabled') + '>Enviar ' + n + ' mail' + (n === 1 ? '' : 's') + '</button>';
+  $('envResumen').innerHTML = h;
+}
+function excluir(k, si) { if (si) S.env.excl[k] = 1; else delete S.env.excl[k]; pintarResumen(); }
+function verPrevia() {
+  var e = S.env;
+  if (!e.lista.length) { $('envPrevia').innerHTML = '<h2>2 · Vista previa</h2><p class="vacio">No hay personas con ese filtro.</p>'; return; }
+  var x = e.lista[e.idx];
+  $('envPrevia').innerHTML = '<div class="previa-cab"><h2>2 · Vista previa · ' + esc(x.nombre) + ' (' + (e.idx + 1) + ' de ' + e.lista.length + ')</h2><span><button class="btn chico" onclick="moverPrevia(-1)">‹</button> <button class="btn chico" onclick="moverPrevia(1)">›</button></span></div><div class="cargando">Armando el mail…</div>';
+  api('envioPrevia', opEnv(), x.key).then(function (p) {
+    if (!p || S.env.lista[S.env.idx] !== x) return;
+    var cont = $('envPrevia');
+    cont.querySelector('.cargando').outerHTML = '<div class="previa-meta">Para: <b>' + esc(p.para) + '</b>' + (p.cc ? ' · CC: ' + esc(p.cc) : '') + '<br>Asunto: <b>' + esc(p.asunto) + '</b>' + (S.env.excl[x.key] ? '<br><span style="color:var(--rojo)">Esta persona está desmarcada: no le va a llegar.</span>' : '') + '</div><iframe class="previa" sandbox></iframe><p class="pie">Cada envío queda anotado en «Registro de envíos»: fecha, plantilla, persona y quién lo envió.</p>';
+    cont.querySelector('iframe').srcdoc = p.html;
+  }).catch(fallo);
+}
+function moverPrevia(d) { var e = S.env; e.idx = (e.idx + d + e.lista.length) % e.lista.length; verPrevia(); }
+function enviarAhora() {
+  var n = activos().length; if (!n) return;
+  var pl = S.datos.envOp.plantillas.find(function (p) { return p.clave === S.env.plantilla; });
+  if (!confirm('¿Enviar «' + pl.nombre + '» a ' + n + ' persona' + (n === 1 ? '' : 's') + '?')) return;
+  ocupado($('envBtn'), true, 'Enviando… no cierres la página');
+  api('envioEnviar', opEnv(), Object.keys(S.env.excl)).then(function (r) {
+    ocupado($('envBtn'), false);
+    abrirModal('<h3>' + (r.errores.length ? 'Envío con problemas' : '¡Listo!') + '</h3><p>Se enviaron <b>' + r.enviados + '</b> mail(s).' + (r.cuota != null ? ' Te quedan ' + r.cuota + ' por hoy.' : '') + '</p>' +
+      (r.errores.length ? '<div class="card" style="font-size:13px">' + r.errores.map(function (x) { return '<b>' + esc(x.nombre) + ':</b> ' + esc(x.error); }).join('<br>') + '</div>' : '') +
+      '<div class="modal-pie"><button class="btn" onclick="cerrarModal();ir(\'mails\',{tab:\'registro\'})">Ver registro</button><button class="btn rojo" onclick="cerrarModal()">Listo</button></div>');
+    cargarDestinatarios();
+  }).catch(function (e) { ocupado($('envBtn'), false); fallo(e); });
+}
+
+// ---------- Registro de envíos ----------
+function verRegistro() {
+  api('mailsRegistro').then(function (rs) {
+    var h = cabMails('registro');
+    h += '<div class="card scroll" style="padding:0">' + (rs.length ? '<table class="tabla"><tr><th>Fecha</th><th>Plantilla</th><th>Persona</th><th>Para</th><th>Curso</th><th>Quién</th><th>Estado</th></tr>' + rs.map(function (r) {
+      return '<tr><td style="white-space:nowrap;font-size:12.5px">' + esc(r.fecha) + '</td><td>' + esc(r.plantilla) + '</td><td>' + esc(r.persona) + '</td><td style="font-size:12.5px">' + esc(r.para) + '</td><td style="font-size:12.5px">' + esc(r.curso) + '</td><td style="font-size:12.5px">' + esc(r.usuario) + '</td><td>' + (r.estado === 'Enviado' ? '<span class="chip c-verde">Enviado</span>' : '<span class="chip c-rojo" title="' + esc(r.detalle) + '">' + esc(r.estado) + '</span>') + '</td></tr>';
+    }).join('') + '</table>' : '<p class="vacio">Todavía no se mandaron mails.</p>') + '</div><p class="pie">Se muestran los últimos 150. El registro completo está en la hoja «Registro de mails» de tu planilla.</p>';
+    $('main').innerHTML = h;
+  }).catch(fallo);
+}
 function editorMail(clave) {
   var p = S.datos.mails.plantillas.find(function (x) { return x.clave === clave; });
-  var auto = clave === 'confirmacion' || clave === 'lista_espera';
+  var bloqueada = { certificado: 'Etapa 3', presupuesto: 'Etapa 4' }[clave];
   $('editorMail').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.nombre) + '</h2><div class="acciones"><button class="btn" onclick="restaurarPlantilla(\'' + clave + '\')">Volver al original</button><button class="btn" onclick="probarPlantilla(\'' + clave + '\')">Mandarme una prueba</button><button class="btn rojo" id="mBtn" onclick="guardarPlantilla(\'' + clave + '\')">Guardar</button></div></div>' +
-    (auto ? '' : '<p class="barra-sel" style="margin:10px 0 0">Esta plantilla ya se puede editar. Se empieza a usar en la etapa que figura en la lista.</p>') +
+    (bloqueada ? '<p class="barra-sel" style="margin:10px 0 0">Esta plantilla ya se puede editar. Se empieza a usar en la ' + bloqueada + ', porque necesita un PDF.</p>' : '') +
     '<label>Asunto</label><input type="text" id="mAsunto" value="' + esc(p.asunto) + '">' +
     '<label>Mensaje</label><textarea id="mMensaje" style="min-height:280px">' + esc(p.mensaje) + '</textarea>' +
     '<div style="font-size:12px;color:var(--gris);margin-top:8px">Datos disponibles (tocá uno para agregarlo donde está el cursor):</div><div class="vars">' +
