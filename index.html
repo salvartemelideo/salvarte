@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Salvarte · Inscripción</title>
+<meta name="description" content="Inscribite a los cursos de socorrismo y prevención de Salvarte · Capacitaciones Ángel Melideo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="config.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#B42318;--rojo2:#8A1A12;--negro:#1C1917;--crema:#FFF9F5;--borde:#E7E1DC;--gris:#57534E;--gris2:#A8A29E}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:var(--negro);background:#EFEAE6;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.app{max-width:460px;min-height:100vh;margin:0 auto;background:var(--crema);display:flex;flex-direction:column}
+header{background:#fff;border-bottom:1px solid var(--borde);padding:14px 18px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;position:sticky;top:0;z-index:5}
+header .mono{flex-shrink:0}
+.barra{display:flex;gap:5px;padding:14px 18px 0}
+.barra span{flex:1;height:4px;border-radius:4px;background:#E7E1DC}
+.barra span.on{background:var(--rojo)}
+.cont{padding:16px 18px 110px;flex:1}
+h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:21px;margin:4px 0 4px;letter-spacing:-.01em}
+.bajada{color:var(--gris);font-size:13px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input[type=text],input[type=email],input[type=tel],select{width:100%;padding:12px;border:1px solid var(--borde);border-radius:10px;background:#fff;outline:none;font-size:16px}
+input:focus,select:focus{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.err input{border-color:var(--rojo);background:#FFF5F4}
+.msg{color:var(--rojo);font-size:12.5px;margin-top:4px}
+.fecha{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.fecha b{display:block;font-size:15px}
+.fecha .l{color:var(--gris);font-size:13px;margin:2px 0 6px}
+.fecha.on{border:2px solid var(--rojo);background:#FEF3F2;padding:11px 12px}
+.fecha.lleno b,.fecha.lleno .l{color:var(--gris2)}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.c-verde{background:#DCFAE6;color:#067647}.c-amarillo{background:#FEF0C7;color:#93370D}.c-rojo{background:#FEE4E2;color:#B42318}
+.precio{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px 13px;font-size:13.5px;margin-top:6px}
+.aviso{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0 10px}
+.aviso.verde{background:#ECFDF3;border:1px solid #ABEFC6}
+.aviso.amarillo{background:#FFFAEB;border:1px solid #FEDF89;color:#93370D}
+.aviso.rojo{background:#FEF3F2;border:1px solid #FECDCA;color:var(--rojo)}
+.resumen{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:13px;font-size:14px;line-height:1.55}
+.resumen a{color:var(--rojo);font-size:13px;cursor:pointer;text-decoration:none}
+.opcion{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:11px;padding:12px 13px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.opcion.on{border:2px solid var(--rojo);background:#FEF3F2;padding:11px 12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:12px 0;cursor:pointer;line-height:1.4}
+.check input{width:20px;height:20px;accent-color:var(--rojo);flex-shrink:0;margin:0}
+.pie{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;padding:12px 18px 18px;background:linear-gradient(transparent,var(--crema) 30%);display:flex;gap:10px}
+.btn{flex:1;padding:14px;border-radius:11px;border:1px solid var(--borde);background:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.btn.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.btn.chico{flex:0 0 auto;padding:14px 18px}
+.btn:disabled{opacity:.6;cursor:wait}
+.listo{text-align:center;padding-top:20px}
+.tilde{width:58px;height:58px;border-radius:50%;background:#DCFAE6;color:#067647;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.pasos-listo{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:13px;text-align:left;font-size:14px;line-height:1.7;margin:16px 0}
+.btn-listo{display:block;width:100%;padding:13px;border-radius:11px;border:1px solid var(--borde);background:#fff;font-weight:700;margin-bottom:8px;text-decoration:none;color:var(--negro);text-align:center}
+.firma{text-align:center;color:var(--gris);font-size:12px;padding:20px 0 6px}
+.cargando{text-align:center;color:var(--gris);padding:60px 0}
+.trampa{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><svg class="mono" width="15" height="26" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#B42318" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#1C1917" stroke-width="28" stroke-linecap="round"/></svg>Salvarte · Inscripción</header>
+  <div class="barra" id="barra"><span></span><span></span><span></span></div>
+  <div class="cont" id="cont"><div class="cargando">Cargando cursos…</div></div>
+  <div class="pie hidden" id="pie"></div>
+</div>
+
+<script>
+var P = (function () {
+  var q = new URLSearchParams(location.search), o = {};
+  ['fecha', 'p', 'o', 'curso'].forEach(function (k) { o[k] = (q.get(k) || '').replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 60); });
+  o.o = o.o || 'link';
+  return o;
+})();
+function servidor(fn, arg) {
+  if (!window.API_URL || API_URL.indexOf('https://script.google.com/') !== 0) return Promise.reject(new Error('config'));
+  return fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [arg] }) })
+    .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+    .then(function (res) { if (!res.ok) throw new Error(res.error || 'error'); return res.data; });
+}
+var D = null;          // datos del servidor
+var paso = 1;
+var F = { cursoId: '', fechaId: '', listaEspera: false, formaPago: '', consentimiento: false, avisos: false,
+          nombre: '', apellido: '', dni: '', fechaNac: '', mail: '', whatsapp: '', localidad: '', institucion: '' };
+var errores = {};
+var avisoServidor = '';
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+servidor('formDatos', P).then(function (d) {
+  D = d;
+  if (d.persona) Object.keys(d.persona).forEach(function (k) { if (d.persona[k]) F[k] = String(d.persona[k]); });
+  if (d.fechaSel) { var f = buscarFecha(d.fechaSel); F.fechaId = f.id; F.cursoId = f.cursoId; F.listaEspera = f.libres <= 0; }
+  else if (d.cursoSel && d.cursos.some(function (c) { return c.id === d.cursoSel; })) F.cursoId = d.cursoSel;
+  else if (d.cursos.length) F.cursoId = d.cursos[0].id;
+  // Link personal con fecha: arranca en "Tus datos" (ya completos)
+  paso = (d.persona && d.fechaSel) ? 2 : 1;
+  pintar();
+}).catch(function (e) {
+  $('cont').innerHTML = '<div class="aviso rojo">No se pudo cargar el formulario. Revisá tu conexión y probá de nuevo en un rato.</div>';
+});
+
+function buscarFecha(id) { return D.fechas.find(function (f) { return f.id === id; }); }
+function buscarCurso(id) { return D.cursos.find(function (c) { return c.id === id; }); }
+
+function pintar() {
+  Array.prototype.forEach.call($('barra').children, function (s, i) { s.className = i < paso ? 'on' : ''; });
+  $('barra').classList.toggle('hidden', paso > 3);
+  ({ 1: paso1, 2: paso2, 3: paso3, 4: pasoListo })[paso]();
+  window.scrollTo(0, 0);
+}
+function pie(html) { $('pie').innerHTML = html; $('pie').classList.toggle('hidden', !html); }
+
+// ---------- Paso 1 ----------
+function paso1() {
+  if (!D.cursos.length) {
+    $('cont').innerHTML = '<h1>Por ahora no hay fechas abiertas</h1><p class="bajada">Pronto se abren nuevas fechas.</p>' +
+      (D.whatsapp ? '<a class="btn-listo" href="https://wa.me/' + D.whatsapp + '?text=' + encodeURIComponent('Hola Ángel, quiero consultar por los próximos cursos.') + '" target="_blank">💬 Consultar por WhatsApp</a>' : '') + firma();
+    pie(''); return;
+  }
+  var fechas = D.fechas.filter(function (f) { return f.cursoId === F.cursoId; });
+  var curso = buscarCurso(F.cursoId) || {};
+  var h = '<h1>¿A qué curso te anotás?</h1>' + (avisoServidor ? '<div class="aviso amarillo">' + esc(avisoServidor) + '</div>' : '');
+  h += '<label for="sCurso">Curso</label><select id="sCurso" onchange="elegirCurso(this.value)">' + D.cursos.map(function (c) { return '<option value="' + c.id + '"' + (c.id === F.cursoId ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select>';
+  h += '<label>Fecha</label>';
+  h += fechas.map(function (f) {
+    var lleno = f.libres <= 0;
+    var chip = lleno ? '<span class="chip c-rojo">Completo · Lista de espera</span>' : f.libres <= 5 ? '<span class="chip c-amarillo">Quedan ' + f.libres + (f.libres === 1 ? ' lugar' : ' lugares') + '</span>' : '<span class="chip c-verde">Quedan ' + f.libres + ' lugares</span>';
+    return '<button type="button" class="fecha' + (f.id === F.fechaId ? ' on' : '') + (lleno ? ' lleno' : '') + '" onclick="elegirFecha(\'' + f.id + '\')"><b>' + esc(f.fechaCorta + ' · ' + f.horario) + '</b><div class="l">' + esc((f.lugar || 'Lugar a confirmar') + ' · ' + f.modalidad) + '</div>' + chip + '</button>';
+  }).join('');
+  var fs = F.fechaId ? buscarFecha(F.fechaId) : null;
+  if (fs && fs.libres <= 0) h += '<div class="aviso amarillo">Esta fecha está completa. Si seguís, quedás en <b>lista de espera</b> y te aviso si se libera un lugar. También podés elegir otra fecha.</div>';
+  h += '<div class="precio">💳 Valor: <b>' + esc(curso.precio || 'a confirmar') + '</b><br>Incluye ' + (curso.certificado === 'Salvarte' ? 'certificado Salvarte' : 'certificado ACES') + (curso.material ? ' y material del curso.' : '.') + '</div>';
+  $('cont').innerHTML = h;
+  pie('<button class="btn rojo" onclick="ir1a2()">Siguiente ›</button>');
+}
+function elegirCurso(id) { F.cursoId = id; F.fechaId = ''; avisoServidor = ''; paso1(); }
+function elegirFecha(id) { var f = buscarFecha(id); F.fechaId = id; F.listaEspera = f.libres <= 0; paso1(); }
+function ir1a2() {
+  if (!F.fechaId) { avisoServidor = 'Elegí una fecha para seguir.'; paso1(); return; }
+  avisoServidor = ''; paso = 2; pintar();
+}
+
+// ---------- Paso 2 ----------
+function campo(id, etiqueta, tipo, extra) {
+  return '<div class="' + (errores[id] ? 'err' : '') + '" id="w_' + id + '"><label for="i_' + id + '">' + etiqueta + '</label><input type="' + (tipo || 'text') + '" id="i_' + id + '" value="' + esc(F[id]) + '" ' + (extra || '') + ' oninput="F.' + id + '=this.value"' + '>' + (errores[id] ? '<div class="msg">' + esc(errores[id]) + '</div>' : '') + '</div>';
+}
+function paso2() {
+  var h = '';
+  if (D.persona) h += '<div class="aviso verde">👋 Hola ' + esc(D.persona.nombre) + ', ya tenemos tus datos. Revisalos y confirmá.</div>';
+  h += '<h1>Tus datos</h1><p class="bajada">Se usan para tu certificado ACES.</p>';
+  h += '<div class="grid2">' + campo('nombre', 'Nombre *', 'text', 'autocomplete="given-name"') + campo('apellido', 'Apellido *', 'text', 'autocomplete="family-name"') + '</div>';
+  h += '<div class="grid2">' + campo('dni', 'DNI *', 'text', 'inputmode="numeric" maxlength="10" placeholder="Sin puntos"') + campo('fechaNac', 'Fecha de nac. *', 'text', 'inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" onkeyup="barrasFecha(this)"') + '</div>';
+  h += campo('mail', 'Mail *', 'email', 'autocomplete="email" autocapitalize="none"');
+  h += campo('whatsapp', 'WhatsApp *', 'tel', 'autocomplete="tel" placeholder="Ej.: 387 4123456"');
+  h += campo('localidad', 'Localidad', 'text', 'autocomplete="address-level2"');
+  h += campo('institucion', 'Institución / empresa (opcional)', 'text', '');
+  h += '<div class="trampa"><label>No completar</label><input type="text" id="i_web" tabindex="-1" autocomplete="off" oninput="F.web=this.value"></div>';
+  $('cont').innerHTML = h;
+  pie('<button class="btn chico" onclick="paso=1;pintar()">‹ Volver</button><button class="btn rojo" onclick="ir2a3()">Siguiente ›</button>');
+}
+function barrasFecha(el) {
+  var v = el.value.replace(/[^\d]/g, '').slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  el.value = v; F.fechaNac = v;
+}
+function validar() {
+  var e = {};
+  if (!F.nombre.trim()) e.nombre = 'Escribí tu nombre.';
+  if (!F.apellido.trim()) e.apellido = 'Escribí tu apellido.';
+  var dni = F.dni.replace(/\D/g, ''); if (!/^\d{7,8}$/.test(dni)) e.dni = 'Tiene que tener 7 u 8 números.';
+  var m = F.fechaNac.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!m) e.fechaNac = 'Escribila así: dd/mm/aaaa.';
+  else { var d = new Date(+m[3], +m[2] - 1, +m[1]); if (d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1 || +m[3] < 1920 || +m[3] > new Date().getFullYear() - 3) e.fechaNac = 'Revisá la fecha.'; }
+  var mail = F.mail.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail)) { var dom = mail.split('@')[1] || ''; e.mail = (mail.indexOf('@') > 0 && dom && dom.indexOf('.') < 0) ? 'Revisá el mail: falta el «.com».' : 'Revisá el mail.'; }
+  var wa = F.whatsapp.replace(/\D/g, ''); if (wa.length < 10 || wa.length > 13) e.whatsapp = 'Escribí el número con característica, sin 0 ni 15.';
+  return e;
+}
+function ir2a3() {
+  errores = validar();
+  if (Object.keys(errores).length) { paso2(); var k = Object.keys(errores)[0]; var w = $('w_' + k); if (w) w.scrollIntoView({ block: 'center' }); return; }
+  paso = 3; pintar();
+}
+
+// ---------- Paso 3 ----------
+function paso3() {
+  var f = buscarFecha(F.fechaId), c = buscarCurso(F.cursoId);
+  var h = '<h1>Revisá y confirmá</h1>';
+  if (F.listaEspera) h += '<div class="aviso amarillo">La fecha está completa: vas a quedar en <b>lista de espera</b>.</div>';
+  h += '<div class="resumen"><b>' + esc(c.nombre) + '</b><br>' + esc(f.fechaCorta + ' · ' + f.horario) + '<br>' + esc(f.lugar || 'Lugar a confirmar') + '<br><br><b>' + esc(F.nombre + ' ' + F.apellido) + '</b> · DNI ' + esc(F.dni.replace(/\D/g, '')) + '<br>' + esc(F.mail) + ' · ' + esc(F.whatsapp) + '<br><a onclick="paso=2;pintar()">Editar datos</a></div>';
+  h += '<label>¿Cómo vas a pagar?</label>';
+  var ops = [['Transferencia', '<b>Transferencia</b> · te mando los datos por mail'], ['Efectivo', '<b>Efectivo</b> el día del curso'], ['Lo paga la institución', '<b>Lo paga mi institución</b>']];
+  h += ops.map(function (o) { return '<button type="button" class="opcion' + (F.formaPago === o[0] ? ' on' : '') + '" onclick="F.formaPago=\'' + o[0] + '\';errores.formaPago=\'\';paso3()">' + o[1] + '</button>'; }).join('');
+  if (errores.formaPago) h += '<div class="msg">' + esc(errores.formaPago) + '</div>';
+  h += '<label class="check"><input type="checkbox" id="cCons"' + (F.consentimiento ? ' checked' : '') + ' onchange="F.consentimiento=this.checked"><span>Acepto que Salvarte use mis datos solo para este curso y para cargarlos en ACES para mi certificado. *</span></label>';
+  if (errores.consentimiento) h += '<div class="msg" style="margin-top:-6px">' + esc(errores.consentimiento) + '</div>';
+  h += '<label class="check"><input type="checkbox"' + (F.avisos ? ' checked' : '') + ' onchange="F.avisos=this.checked"><span>Quiero recibir avisos de nuevos cursos.</span></label>';
+  if (avisoServidor) h += '<div class="aviso rojo">' + esc(avisoServidor) + '</div>';
+  $('cont').innerHTML = h;
+  pie('<button class="btn rojo" id="bEnviar" onclick="enviar()">' + (F.listaEspera ? 'Anotarme en lista de espera' : 'Enviar inscripción') + '</button>');
+}
+function enviar() {
+  errores = {};
+  if (!F.formaPago) errores.formaPago = 'Elegí cómo vas a pagar.';
+  if (!F.consentimiento) errores.consentimiento = 'Para inscribirte tenés que aceptar.';
+  if (Object.keys(errores).length) { avisoServidor = ''; paso3(); return; }
+  var b = $('bEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+  var datos = Object.assign({}, F, { o: P.o });
+  servidor('formInscribir', datos).then(function (r) {
+    if (r.ok) { D.resultado = r; paso = 4; pintar(); return; }
+    if (r.errores && Object.keys(r.errores).length) {
+      errores = r.errores;
+      if (errores.dni || errores.nombre || errores.apellido || errores.mail || errores.whatsapp || errores.fechaNac) { paso = 2; pintar(); return; }
+      avisoServidor = ''; paso3(); return;
+    }
+    if (r.lleno) {
+      var f = buscarFecha(F.fechaId); if (f) f.libres = 0; F.listaEspera = true;
+      avisoServidor = r.mensaje; paso = 1; pintar(); return;
+    }
+    avisoServidor = r.mensaje || 'No se pudo enviar. Probá de nuevo.'; paso3();
+  }).catch(function (e) {
+    avisoServidor = 'Hubo un problema al enviar. Revisá tu conexión y probá de nuevo.'; paso3();
+  });
+}
+
+// ---------- Listo ----------
+function pasoListo() {
+  var r = D.resultado;
+  var espera = r.estado === 'Lista de espera';
+  var h = '<div class="listo"><div class="tilde">✓</div><h1>¡Listo, ' + esc(r.nombre || F.nombre) + '!</h1>';
+  if (espera) {
+    h += '<p class="bajada">Quedaste en la lista de espera de<br><b style="color:var(--negro)">' + esc(r.curso) + '</b><br>' + esc(r.fechaLarga) + ' a las ' + esc(r.hora) + '</p>';
+    h += '<div class="pasos-listo">📩 Te mandamos un mail con los detalles.<br>🔔 Si se libera un lugar, te aviso.</div>';
+  } else {
+    h += '<p class="bajada">Ya estás inscripto/a en<br><b style="color:var(--negro)">' + esc(r.curso) + '</b><br>' + esc(r.fechaLarga) + ' a las ' + esc(r.hora) + '</p>';
+    h += '<div class="pasos-listo">📩 Te mandamos un mail ' + (r.formaPago === 'Transferencia' ? 'con los datos para pagar.' : 'con todos los datos.') + '<br>⏰ 48 h antes te llega un recordatorio.<br>🎓 Después del curso recibís tu certificado.</div>';
+    h += '<a class="btn-listo" href="' + esc(r.calendario) + '" target="_blank">📅 Agregar a mi calendario</a>';
+  }
+  if (r.whatsapp) h += '<a class="btn-listo" href="' + esc(r.whatsapp) + '" target="_blank">💬 Consultar por WhatsApp</a>';
+  h += '</div>' + firma();
+  $('cont').innerHTML = h;
+  pie('');
+}
+function firma() { return '<div class="firma">' + esc((D && D.instructor) || 'Ángel Melideo') + ' · Instructor certificado</div>'; }
+</script>
+</body>
+</html>

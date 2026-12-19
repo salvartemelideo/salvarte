@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Salvarte · Gestión</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="config.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C1917">
+<meta name="apple-mobile-web-app-title" content="Salvarte">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#B42318;--rojo2:#8A1A12;--negro:#1C1917;--crema:#FFF9F5;--coral:#F97066;--borde:#E7E1DC;--gris:#57534E;--gris2:#A8A29E;--fondo:#F7F4F1;--blanco:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:var(--negro);background:var(--fondo);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+a{color:var(--rojo)}
+/* ---------- Ingreso ---------- */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--crema);padding:20px}
+.login-box{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:28px 22px;width:100%;max-width:380px;box-shadow:0 6px 30px rgba(28,25,23,.06)}
+.marca{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:19px}
+.marca .mono{flex-shrink:0}
+.logo-login{text-align:center;margin-bottom:20px}
+.logo-login .nombre{font-weight:700;font-size:27px;letter-spacing:-.02em;margin-top:10px}
+.logo-login .tag{font-size:10.5px;letter-spacing:.2em;color:var(--gris);margin-top:5px}
+.sub{text-align:center;color:var(--gris);margin:6px 0 18px}
+.roles{display:flex;gap:8px;margin-bottom:14px}
+.roles button{flex:1;padding:10px;border-radius:9px;border:1px solid var(--borde);background:#fff;font-weight:600;cursor:pointer}
+.roles button.on{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.nota{font-size:12px;color:var(--gris);text-align:center;margin-top:10px}
+/* ---------- Formularios ---------- */
+label{display:block;font-size:12px;color:var(--gris);margin:10px 0 4px;font-weight:500}
+input[type=text],input[type=password],input[type=email],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;padding:10px 11px;border:1px solid var(--borde);border-radius:9px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:9px;border:1px solid var(--borde);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--gris2)}
+.btn.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.btn.rojo:hover{background:var(--rojo2)}
+.btn.chico{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn.full{width:100%;padding:12px}
+.btn:disabled{opacity:.55;cursor:wait}
+.err{color:var(--rojo);font-size:12.5px;margin-top:8px;min-height:16px}
+.campo-err input,.campo-err select{border-color:var(--rojo);background:#FFF5F4}
+.campo-err .msg{color:var(--rojo);font-size:12px;margin-top:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+/* ---------- Estructura ---------- */
+#vApp{display:flex;min-height:100vh}
+aside{width:200px;flex-shrink:0;background:var(--negro);color:#fff;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside .marca{justify-content:flex-start;color:#fff;margin:2px 6px 20px;gap:10px}
+aside .marca svg{color:var(--coral)}
+nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;color:#E7E5E4;text-decoration:none;margin-bottom:2px;cursor:pointer}
+nav a:hover{background:rgba(255,255,255,.07)}
+nav a.on{background:var(--rojo);color:#fff;font-weight:600}
+nav a .pronto{font-size:10px;color:var(--gris2);border:1px solid #44403C;border-radius:20px;padding:1px 6px}
+nav a.off{color:#A8A29E}
+.quien{margin-top:auto;border-top:1px solid #44403C;padding:12px 6px 0;font-size:12px;color:#D6D3D1;line-height:1.5}
+.quien a{color:#D6D3D1;cursor:pointer;text-decoration:underline}
+main{flex:1;min-width:0;padding:22px 26px 60px}
+.topbar{display:none}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cab h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.cab .bajada{color:var(--gris);font-size:12.5px;margin-top:3px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:13px 14px}
+.stat .t{font-size:12px;color:var(--gris)}
+.stat .n{font-size:26px;font-weight:700;margin-top:4px}
+.stat.alerta{background:#FEF3F2;border-color:#FECDCA}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{background:#FAF8F6;text-align:left;font-size:12px;color:var(--gris);font-weight:600;padding:8px;border-bottom:1px solid var(--borde)}
+.tabla td{padding:9px 8px;border-bottom:1px solid #F0EBE7;vertical-align:middle}
+.tabla tr.clic{cursor:pointer}
+.tabla tr.clic:hover td{background:#FFF9F5}
+.scroll{overflow-x:auto}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;border:0}
+button.chip{cursor:pointer}
+.c-verde{background:#DCFAE6;color:#067647}.c-rojo{background:#FEE4E2;color:#B42318}.c-amarillo{background:#FEF0C7;color:#93370D}
+.c-azul{background:#E0EAFF;color:#3538CD}.c-gris{background:#F0EDEA;color:#57534E}.c-violeta{background:#EBE9FE;color:#5925DC}.c-naranja{background:#FDEAD7;color:#B93815}
+.lista-hacer div{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #F0EBE7}
+.lista-hacer div:last-child{border:0}
+.ico{width:20px;height:20px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.lista-hacer .tx{flex:1;font-size:13px}
+.lista-hacer a{font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.aviso-nuevo{background:#ECFDF3;border:1px solid #ABEFC6;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.aviso-nuevo b{color:#067647}
+.vacio{color:var(--gris);padding:18px;text-align:center;font-size:13px}
+.pasos{margin:0;padding:0;list-style:none}
+.pasos li{display:flex;gap:10px;margin-bottom:10px;font-size:13px}
+.pasos .num{width:20px;height:20px;border-radius:50%;background:var(--rojo);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.barra-sel{background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;color:#93370D}
+.selfecha{max-width:520px;margin-bottom:14px}
+.mail-lista a{display:block;padding:10px 12px;border-radius:9px;cursor:pointer;margin-bottom:2px;text-decoration:none;color:var(--negro)}
+.mail-lista a:hover{background:#FAF8F6}
+.mail-lista a.on{background:#FEF3F2}
+.mail-lista a b{display:block;font-size:13px}
+.mail-lista a span{font-size:11.5px;color:var(--gris)}
+.vars{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.vars button{background:#FEE4E2;color:var(--rojo);border:0;border-radius:6px;padding:3px 7px;font-family:ui-monospace,monospace;font-size:11.5px;cursor:pointer}
+.linkbox{display:flex;gap:8px;align-items:center}
+.linkbox input{font-family:ui-monospace,monospace;font-size:12px;background:#FAF8F6}
+.pie{color:var(--gris2);font-size:11.5px;margin-top:18px}
+/* Tarjetas para el celular (asistencia) */
+.cards-cel{display:none}
+.persona{background:#fff;border:1px solid var(--borde);border-radius:11px;padding:12px;margin-bottom:8px}
+.persona .fila1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.persona .nom{font-weight:600}
+.persona .det{color:var(--gris);font-size:12px;margin-top:3px}
+.persona .botones{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+/* Modal y aviso */
+.modal{position:fixed;inset:0;background:rgba(28,25,23,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;z-index:50;overflow:auto}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:560px;padding:20px}
+.modal-box h3{margin:0 0 6px;font-size:17px}
+.modal-pie{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--negro);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw;text-align:center}
+#toast.ver{opacity:1}
+#toast.error{background:var(--rojo)}
+.cargando{color:var(--gris);padding:30px;text-align:center}
+.menu-fila{position:relative}
+/* ---------- Celular ---------- */
+@media (max-width:860px){
+  aside{position:fixed;left:-230px;z-index:40;transition:left .2s;width:220px}
+  aside.abierto{left:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--negro);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:30}
+  .topbar .marca{color:#fff;font-size:16px}.topbar .marca svg{color:var(--coral)}
+  .topbar button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+  #vApp{display:block}
+  main{padding:14px 12px 60px}
+  .stats{grid-template-columns:1fr 1fr}
+  .cols,.grid2,.grid3{grid-template-columns:1fr}
+  .cab h1{font-size:19px}
+}
+@media (max-width:700px){
+  .tabla-escritorio{display:none}
+  .cards-cel{display:block}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ INGRESO ============ -->
+<div id="vLogin" class="login hidden">
+  <div class="login-box">
+    <div class="logo-login"><svg class="mono" width="49" height="84" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#B42318" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#1C1917" stroke-width="28" stroke-linecap="round"/></svg><div class="nombre">Salvarte</div><div class="tag">CAPACITACIONES · ÁNGEL MELIDEO</div></div>
+    <div class="roles">
+      <button type="button" id="rolAdmin" class="on" onclick="elegirRol('Administrador')">Administrador</button>
+      <button type="button" id="rolInst" onclick="elegirRol('Instructor')">Instructor</button>
+    </div>
+    <form onsubmit="event.preventDefault();ingresar()">
+      <label for="lUsuario">Usuario</label>
+      <input type="text" id="lUsuario" autocomplete="username" autocapitalize="none">
+      <label for="lClave">Clave</label>
+      <input type="password" id="lClave" autocomplete="current-password">
+      <div class="err" id="lErr"></div>
+      <button class="btn rojo full" id="lBtn" type="submit">Ingresar</button>
+    </form>
+    <div class="nota">5 claves erróneas bloquean 10 minutos</div>
+  </div>
+</div>
+
+<!-- ============ CAMBIO DE CLAVE ============ -->
+<div id="vClave" class="login hidden">
+  <div class="login-box">
+    <div class="marca"><svg class="mono" width="18" height="30" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#B42318" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#1C1917" stroke-width="28" stroke-linecap="round"/></svg>Salvarte</div>
+    <div class="sub">Elegí tu clave personal</div>
+    <p style="font-size:13px;color:var(--gris);margin-top:0">Es tu primer ingreso (o te dieron una clave temporal). Elegí una clave de al menos 8 caracteres, con letras y números.</p>
+    <form onsubmit="event.preventDefault();guardarClaveInicial()">
+      <label>Clave actual</label><input type="password" id="cActual" autocomplete="current-password">
+      <label>Clave nueva</label><input type="password" id="cNueva" autocomplete="new-password">
+      <label>Repetí la clave nueva</label><input type="password" id="cNueva2" autocomplete="new-password">
+      <div class="err" id="cErr"></div>
+      <button class="btn rojo full" id="cBtn" type="submit">Guardar y entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ SISTEMA ============ -->
+<div id="vApp" class="hidden">
+  <div class="topbar">
+    <button onclick="menu(true)" aria-label="Menú">☰</button>
+    <div class="marca"><svg class="mono" width="14" height="24" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#F97066" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#FFF9F5" stroke-width="28" stroke-linecap="round"/></svg>Salvarte</div>
+    <span style="width:22px"></span>
+  </div>
+  <aside id="side">
+    <div class="marca"><svg class="mono" width="15" height="26" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#F97066" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#FFF9F5" stroke-width="28" stroke-linecap="round"/></svg>Salvarte</div>
+    <nav id="nav"></nav>
+    <div class="quien"><span id="qNombre"></span><br><span id="qRol"></span> · <a onclick="cerrarSesion()">Salir</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)cerrarModal()"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+// ================= Estado general =================
+var S = { token: null, usuario: '', nombre: '', rol: '', urlForm: '', urlSistema: '', version: '', pantalla: 'inicio', rolLogin: 'Administrador', datos: {} };
+var LOGO = '<svg class="mono" width="15" height="26" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#F97066" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#FFF9F5" stroke-width="28" stroke-linecap="round"/></svg>';
+
+var MENU = [
+  { id: 'inicio', t: 'Inicio' },
+  { id: 'cursos', t: 'Cursos', admin: true },
+  { id: 'agenda', t: 'Agenda', admin: true, pronto: 4, desc: 'Calendario del mes con vistas Mes, Semana y Lista, colores por tipo de curso e inscriptos sobre cupo.' },
+  { id: 'inscriptos', t: 'Inscriptos' },
+  { id: 'aces', t: 'ACES', admin: true, pronto: 3, desc: 'Pasar a ACES Point persona por persona con botones «Copiar», barra de avance y subida de certificados.' },
+  { id: 'instituciones', t: 'Instituciones', admin: true, pronto: 5, desc: 'Escuelas, empresas y clubes con su contacto, y el link de grupo para anotar a varios.' },
+  { id: 'mails', t: 'Mails', admin: true },
+  { id: 'documentos', t: 'Documentos', admin: true, pronto: 4, desc: 'Lista de asistencia para firmar, presupuesto para instituciones y certificado Salvarte con número y QR.' },
+  { id: 'pagos', t: 'Pagos', admin: true, pronto: 5, desc: 'Registro de montos, medios de pago y comprobantes.' },
+  { id: 'config', t: 'Configuración' }
+];
+
+// ================= Utilidades =================
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function toast(msg, error) { var t = $('toast'); t.textContent = msg; t.className = error ? 'ver error' : 'ver'; clearTimeout(t._t); t._t = setTimeout(function () { t.className = ''; }, error ? 5000 : 2800); }
+function limpiarMsg(m) { return String(m || 'Error desconocido').replace(/^(Exception|Error):\s*/i, ''); }
+
+function llamar(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (!window.API_URL || API_URL.indexOf('https://script.google.com/') !== 0) return Promise.reject(new Error('Falta pegar la dirección del motor en config.js.'));
+  return fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { if (!r.ok) throw new Error('El servidor no respondió (' + r.status + '). Probá de nuevo.'); return r.json(); },
+          function () { throw new Error('No hay conexión con el servidor. Revisá internet.'); })
+    .then(function (res) {
+      if (res && res.ok) return res.data;
+      var m = limpiarMsg(res && res.error);
+      if (m.indexOf('SESION') >= 0) { finSesion('Tu sesión venció. Volvé a ingresar.'); throw new Error(''); }
+      throw new Error(m);
+    });
+}
+function api(fn) { var a = Array.prototype.slice.call(arguments, 1); return llamar.apply(null, [fn, S.token].concat(a)); }
+function fallo(e) { if (e && e.message) toast(e.message, true); }
+
+function guardarToken(t) { try { if (t) sessionStorage.setItem('salvarte_t', t); else sessionStorage.removeItem('salvarte_t'); } catch (e) { } }
+function leerToken() { try { return sessionStorage.getItem('salvarte_t'); } catch (e) { return null; } }
+
+function chipPago(v) { return '<span class="chip ' + ({ 'Pagó': 'c-verde', 'Seña': 'c-amarillo' }[v] || 'c-rojo') + '">' + esc(v || 'Debe') + '</span>'; }
+function chipOrigen(v) { return '<span class="chip ' + ({ Mail: 'c-verde', Link: 'c-azul', QR: 'c-violeta', 'Institución': 'c-naranja' }[v] || 'c-gris') + '">' + esc(v || '—') + '</span>'; }
+function chipEstado(v) { return '<span class="chip ' + ({ Confirmado: 'c-verde', Completo: 'c-azul', Abierto: 'c-amarillo', Cancelado: 'c-rojo', Cerrado: 'c-gris', Realizado: 'c-gris' }[v] || 'c-gris') + '">' + esc(v) + '</span>'; }
+function claseCat(c) { return { 'Emergencias y RCP': 'c-rojo', 'Prevención': 'c-azul', 'Escuelas': 'c-verde' }[c] || 'c-gris'; }
+
+function abrirModal(html) { $('modalBox').innerHTML = html; $('modal').classList.remove('hidden'); }
+function cerrarModal() { $('modal').classList.add('hidden'); $('modalBox').innerHTML = ''; }
+function ocupado(btn, si, texto) { if (!btn) return; if (si) { btn._t = btn.textContent; btn.disabled = true; btn.textContent = texto || 'Guardando…'; } else { btn.disabled = false; if (btn._t) btn.textContent = btn._t; } }
+function copiar(texto) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { toast('Copiado'); }, function () { copiarViejo(texto); });
+  else copiarViejo(texto);
+}
+function copiarViejo(texto) { var t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('Copiado'); } catch (e) { toast('No pude copiar: seleccioná el texto a mano', true); } document.body.removeChild(t); }
+function menu(abrir) { $('side').classList.toggle('abierto', !!abrir); }
+function saludo() { var h = new Date().getHours(); return h < 13 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'; }
+function primerNombre() { return String(S.nombre || '').split(' ')[0]; }
+function linkForm(fechaId, origen) {
+  if (!S.urlForm) return '';
+  var q = 'o=' + (origen || 'link') + (fechaId ? '&fecha=' + fechaId : '');
+  return S.urlForm + (S.urlForm.indexOf('?') >= 0 ? '&' : '?') + q;
+}
+// Direcciones de GitHub: el formulario es index.html de la misma carpeta
+function urlsDeEstaPagina() {
+  var base = location.href.split('#')[0].split('?')[0];
+  return { form: base.replace(/[^\/]*$/, ''), sistema: base };
+}
+
+// ================= Ingreso =================
+function elegirRol(r) { S.rolLogin = r; $('rolAdmin').classList.toggle('on', r === 'Administrador'); $('rolInst').classList.toggle('on', r === 'Instructor'); }
+
+function ingresar() {
+  var u = $('lUsuario').value.trim(), c = $('lClave').value;
+  $('lErr').textContent = '';
+  if (!u || !c) { $('lErr').textContent = 'Escribí usuario y clave.'; return; }
+  ocupado($('lBtn'), true, 'Entrando…');
+  llamar('ingresar', u, c, S.rolLogin).then(function (r) {
+    ocupado($('lBtn'), false); $('lClave').value = '';
+    entrar(r);
+  }).catch(function (e) { ocupado($('lBtn'), false); $('lErr').textContent = e.message; });
+}
+
+function entrar(r) {
+  S.token = r.token; S.usuario = r.usuario; S.nombre = r.nombre; S.rol = r.rol; S.urlForm = r.urlForm || ''; S.urlSistema = r.urlSistema || ''; S.version = r.version || '';
+  guardarToken(r.token);
+  $('vLogin').classList.add('hidden');
+  if (r.cambiar) { $('vClave').classList.remove('hidden'); $('vApp').classList.add('hidden'); return; }
+  $('vClave').classList.add('hidden');
+  $('vApp').classList.remove('hidden');
+  $('qNombre').textContent = S.nombre; $('qRol').textContent = S.rol;
+  armarMenu();
+  ir('inicio');
+  if (S.rol === 'Administrador' && location.protocol === 'https:') {
+    var u = urlsDeEstaPagina();
+    if (u.form !== S.urlForm || u.sistema !== S.urlSistema) api('registrarUrls', u.form, u.sistema).then(function (x) { S.urlForm = x.urlForm; S.urlSistema = x.urlSistema; }).catch(function () { });
+  }
+}
+
+function guardarClaveInicial() {
+  var a = $('cActual').value, n = $('cNueva').value, n2 = $('cNueva2').value;
+  $('cErr').textContent = '';
+  if (n !== n2) { $('cErr').textContent = 'Las dos claves nuevas no coinciden.'; return; }
+  ocupado($('cBtn'), true);
+  api('cambiarClave', a, n).then(function () {
+    ocupado($('cBtn'), false);
+    ['cActual', 'cNueva', 'cNueva2'].forEach(function (i) { $(i).value = ''; });
+    toast('Clave guardada');
+    entrar({ token: S.token, usuario: S.usuario, nombre: S.nombre, rol: S.rol, urlForm: S.urlForm, urlSistema: S.urlSistema, version: S.version, cambiar: false });
+  }).catch(function (e) { ocupado($('cBtn'), false); $('cErr').textContent = e.message; });
+}
+
+function cerrarSesion() { var t = S.token; finSesion(''); if (t) llamar('salir', t).catch(function () { }); }
+function finSesion(msg) {
+  S.token = null; guardarToken(null);
+  cerrarModal();
+  $('vApp').classList.add('hidden'); $('vClave').classList.add('hidden'); $('vLogin').classList.remove('hidden');
+  $('lErr').textContent = msg || '';
+}
+
+// ================= Navegación =================
+function armarMenu() {
+  $('nav').innerHTML = MENU.filter(function (m) { return S.rol === 'Administrador' || !m.admin; }).map(function (m) {
+    return '<a id="nav_' + m.id + '" class="' + (m.pronto ? 'off' : '') + '" onclick="ir(\'' + m.id + '\')">' + esc(m.t) + (m.pronto ? '<span class="pronto">pronto</span>' : '') + '</a>';
+  }).join('');
+}
+
+function ir(p, extra) {
+  S.pantalla = p; menu(false);
+  Array.prototype.forEach.call(document.querySelectorAll('nav a'), function (a) { a.classList.toggle('on', a.id === 'nav_' + p); });
+  $('main').innerHTML = '<div class="cargando">Cargando…</div>';
+  window.scrollTo(0, 0);
+  var m = MENU.find(function (x) { return x.id === p; });
+  if (m && m.pronto) return pantallaPronto(m);
+  ({ inicio: verInicio, cursos: verCursos, inscriptos: verInscriptos, mails: verMails, config: verConfig }[p] || verInicio)(extra);
+}
+
+function pantallaPronto(m) {
+  $('main').innerHTML = '<div class="cab"><div><h1>' + esc(m.t) + '</h1><div class="bajada">Se construye en la Etapa ' + m.pronto + '.</div></div></div>' +
+    '<div class="card"><p style="margin:0">' + esc(m.desc) + '</p><p class="pie">Los datos que cargás ahora (cursos, fechas e inscriptos) ya quedan listos para esta pantalla.</p></div>';
+}
+
+// ================= INICIO =================
+function verInicio() {
+  api('inicioDatos').then(function (d) {
+    S.datos.inicio = d;
+    if (d.rol !== 'Administrador') return inicioInstructor(d);
+    var h = '<div class="cab"><div><h1>' + saludo() + ', ' + esc(primerNombre()) + '</h1></div><div class="acciones">' +
+      '<button class="btn" onclick="inscribirDesdeInicio()">+ Inscribir persona</button>' +
+      '<button class="btn rojo" onclick="ir(\'cursos\',{nuevaFecha:true})">+ Nueva fecha de curso</button></div></div>';
+    h += '<div class="stats">' +
+      stat('Cursos este mes', d.stats.cursosMes) + stat('Inscriptos confirmados', d.stats.confirmados) +
+      stat('Pagos pendientes', d.stats.pagosPend, d.stats.pagosPend > 0) + stat('Certificados por emitir', d.stats.certPorEmitir) + '</div>';
+    h += '<div class="cols"><div>';
+    if (d.avisos && d.avisos.length) {
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Nuevas inscripciones</h2><button class="btn chico" onclick="marcarAvisos()">Marcar como vistas</button></div>' +
+        d.avisos.map(function (a) { return '<div class="aviso-nuevo"><b>' + esc(a.titulo) + (a.origen ? ' · ' + esc(a.origen) : '') + '</b><br>' + esc(a.texto) + ' · <span style="color:var(--gris)">' + esc(a.cuando) + '</span>' + (a.fechaId ? ' · <a onclick="ir(\'inscriptos\',\'' + esc(a.fechaId) + '\')" style="cursor:pointer">Ver</a>' : '') + '</div>'; }).join('') + '</div>';
+    }
+    h += '<div class="card"><h2>Próximos cursos</h2>' + tablaProximos(d.proximos) + '</div></div><div>';
+    h += '<div class="card"><h2>Para hacer hoy</h2><div class="lista-hacer">' + (d.paraHacer.length ? d.paraHacer.map(function (x, i) {
+      var ico = x.tipo === 'alerta' ? '<span class="ico" style="background:var(--rojo)">!</span>' : x.tipo === 'ok' ? '<span class="ico" style="background:var(--rojo)">✓</span>' : '<span class="ico" style="background:var(--gris2)">i</span>';
+      return '<div>' + ico + '<span class="tx">' + esc(x.texto) + '</span><a onclick="accionHacer(' + i + ')">' + esc(x.accion) + '</a></div>';
+    }).join('') : '<p class="vacio">Nada pendiente. ¡Bien!</p>') + '</div></div>';
+    h += '<div class="card"><h2>Últimos mails enviados</h2>' + (d.mails.length ? '<table class="tabla">' + d.mails.map(function (m) {
+      return '<tr><td>' + esc(m.plantilla) + '<div style="font-size:11.5px;color:var(--gris)">' + esc(m.persona) + '</div></td><td>' + (m.estado === 'Enviado' ? '' : '<span class="chip c-rojo">' + esc(m.estado) + '</span>') + '</td><td style="color:var(--gris);font-size:12px;white-space:nowrap">' + esc(m.fecha) + '</td></tr>';
+    }).join('') + '</table>' : '<p class="vacio">Todavía no se mandaron mails.</p>') +
+      (d.cuota != null ? '<p class="pie">Mails disponibles hoy en tu Gmail: ' + d.cuota + '</p>' : '') + '</div>';
+    h += '</div></div>';
+    $('main').innerHTML = h;
+  }).catch(fallo);
+}
+function stat(t, n, alerta) { return '<div class="stat' + (alerta ? ' alerta' : '') + '"><div class="t">' + t + '</div><div class="n">' + n + '</div></div>'; }
+function tablaProximos(lista) {
+  if (!lista.length) return '<p class="vacio">No hay fechas próximas. Creá una con «+ Nueva fecha de curso».</p>';
+  return '<div class="scroll"><table class="tabla"><tr><th>Fecha</th><th>Curso</th><th>Lugar</th><th>Cupo</th><th>Estado</th></tr>' + lista.map(function (f) {
+    return '<tr class="clic" onclick="ir(\'inscriptos\',\'' + f.id + '\')"><td style="white-space:nowrap">' + esc(f.fechaCorta) + ' · ' + esc(f.hIni) + '</td><td>' + esc(f.curso) + '</td><td>' + esc(f.institucion || f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + (f.espera ? ' <span class="chip c-gris">+' + f.espera + ' espera</span>' : '') + '</td><td>' + chipEstado(f.estado) + '</td></tr>';
+  }).join('') + '</table></div>';
+}
+function accionHacer(i) { var x = S.datos.inicio.paraHacer[i]; if (x.fechaId) ir('inscriptos', x.fechaId); else if (x.pantalla) ir(x.pantalla); }
+function marcarAvisos() { api('avisosMarcarLeidos').then(function () { verInicio(); }).catch(fallo); }
+function inscribirDesdeInicio() {
+  var f = (S.datos.inicio.proximos || []);
+  if (!f.length) { toast('Primero creá una fecha de curso', true); return; }
+  abrirModal('<h3>Inscribir persona</h3><label>¿En qué fecha?</label><select id="mFecha">' + f.map(function (x) { return '<option value="' + x.id + '">' + esc(x.cursoCorto + ' · ' + x.fechaCorta + ' ' + x.hIni + ' (' + x.ocupados + '/' + x.cupo + ')') + '</option>'; }).join('') + '</select>' +
+    '<div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" onclick="var v=$(\'mFecha\').value;cerrarModal();modalInscribir(v)">Seguir</button></div>');
+}
+function inicioInstructor(d) {
+  var h = '<div class="cab"><div><h1>' + saludo() + ', ' + esc(primerNombre()) + '</h1><div class="bajada">Tus próximos cursos. Tocá uno para tomar asistencia.</div></div></div>';
+  if (!d.proximos.length) h += '<div class="card vacio">No tenés cursos asignados por ahora.</div>';
+  d.proximos.forEach(function (f) {
+    h += '<div class="persona" style="cursor:pointer" onclick="ir(\'inscriptos\',\'' + f.id + '\')"><div class="fila1"><span class="nom">' + esc(f.curso) + '</span>' + chipEstado(f.estado) + '</div><div class="det">' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.institucion || f.lugar)) + ' · ' + f.ocupados + ' inscriptos</div></div>';
+  });
+  $('main').innerHTML = h;
+}
+
+// ================= CURSOS Y FECHAS =================
+function verCursos(extra) {
+  api('cursosListar').then(function (d) {
+    S.datos.cursos = d;
+    var h = '<div class="cab"><div><h1>Catálogo de cursos</h1><div class="bajada">Tocá un curso para cargar precio, duración y material.</div></div><div class="acciones"><button class="btn rojo" onclick="modalCurso()">+ Curso nuevo</button></div></div>';
+    h += '<div class="card scroll" style="padding:0"><table class="tabla"><tr><th>Curso</th><th>Público</th><th>Duración</th><th>Precio</th><th>Material</th><th>Certificado</th><th>Próxima fecha</th></tr>' +
+      d.cursos.map(function (c, i) {
+        return '<tr class="clic" onclick="modalCurso(' + i + ')"' + (c.activo ? '' : ' style="opacity:.5"') + '><td><b>' + esc(c.nombre) + '</b> <span class="chip ' + claseCat(c.categoria) + '" style="font-size:10px">' + esc(c.categoria) + '</span></td><td>' + esc(c.publico) + '</td><td>' + (c.duracion !== '' ? esc(c.duracion) + ' h' : '<span style="color:var(--gris2)">[horas]</span>') + '</td><td>' + (c.precio !== '' ? esc(c.precioTxt) : '<span style="color:var(--gris2)">[precio]</span>') + '</td><td>' + esc(c.material) + '</td><td><span class="chip ' + (c.certificado === 'ACES' ? 'c-verde' : 'c-violeta') + '">' + esc(c.certificado) + '</span></td><td>' + (c.proxima ? esc(c.proxima) : '<span class="chip c-gris">Sin fecha</span>') + '</td></tr>';
+      }).join('') + '</table></div>';
+    h += '<div class="cols"><div class="card" id="cardFecha">' + formFecha(null) + '</div>' +
+      '<div class="card"><h2>Al guardar la fecha</h2><ol class="pasos">' +
+      '<li><span class="num">1</span>Se crea la planilla de inscriptos de esa fecha</li>' +
+      '<li><span class="num">2</span>Queda el link de inscripción para compartir</li>' +
+      '<li><span class="num">3</span>El recordatorio 48 h antes se programa solo <span class="chip c-gris">Etapa 2</span></li></ol>' +
+      '<p class="pie" style="margin-top:6px">Si la fecha es para una institución (por ejemplo, una escuela), desmarcá «Mostrar en el formulario público» y compartí el link de esa fecha solo con ellos.</p></div></div>';
+    h += '<div class="card"><h2>Fechas de curso</h2>' + tablaFechas(d.fechas) + '</div>';
+    $('main').innerHTML = h;
+    if (extra && extra.nuevaFecha) $('cardFecha').scrollIntoView({ behavior: 'smooth' });
+  }).catch(fallo);
+}
+
+function formFecha(f) {
+  var d = S.datos.cursos, e = f || {};
+  var hoy = new Date(); var diaDef = e.dia || '';
+  return '<h2>' + (f ? 'Editar fecha · ' + esc(f.curso) : 'Nueva fecha de curso') + '</h2>' +
+    '<div class="grid3"><div><label>Curso</label><select id="fCurso">' + d.cursos.filter(function (c) { return c.activo || c.id === e.cursoId; }).map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.cursoId ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Día</label><input type="date" id="fDia" value="' + esc(diaDef) + '"></div>' +
+    '<div class="grid2" style="gap:0 8px"><div><label>Desde</label><input type="time" id="fIni" value="' + esc(e.hIni || '09:00') + '"></div><div><label>Hasta</label><input type="time" id="fFin" value="' + esc(e.hFin || '') + '"></div></div></div>' +
+    '<div class="grid3"><div><label>Modalidad</label><select id="fMod">' + ['Presencial', 'Virtual', 'Mixta'].map(function (m) { return '<option' + (m === e.modalidad ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Lugar / dirección</label><input type="text" id="fLugar" value="' + esc(e.lugar || '') + '" placeholder="Ej.: Club de barrio, sala 2"></div>' +
+    '<div><label>Institución que contrata</label><input type="text" id="fInst" list="dlInst" value="' + esc(e.institucion || '') + '" placeholder="Opcional"><datalist id="dlInst">' + d.instituciones.map(function (i) { return '<option value="' + esc(i) + '">'; }).join('') + '</datalist></div></div>' +
+    '<div class="grid3"><div><label>Cupo</label><input type="number" id="fCupo" min="1" value="' + esc(e.cupo || 20) + '"></div>' +
+    '<div><label>Instructor</label><select id="fInstr">' + d.instructores.map(function (u) { return '<option value="' + esc(u.usuario) + '"' + ((e.instructor || S.usuario) === u.usuario ? ' selected' : '') + '>' + esc(u.nombre) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Estado</label><select id="fEstado">' + d.estados.map(function (s) { return '<option' + (s === (e.estadoGuardado || 'Abierto') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro);margin-top:12px"><input type="checkbox" id="fPub"' + (e.publica === false ? '' : ' checked') + '> Mostrar en el formulario público</label>' +
+    '<label>Notas internas</label><input type="text" id="fNotas" value="' + esc(e.notas || '') + '">' +
+    '<div class="err" id="fErr"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">' + (f ? '<button class="btn" onclick="cancelarEdicionFecha()">Cancelar</button>' : '') +
+    '<button class="btn rojo" id="fBtn" onclick="guardarFecha(' + (f ? '\'' + f.id + '\'' : '') + ')">' + (f ? 'Guardar cambios' : 'Guardar fecha') + '</button></div>';
+}
+
+function guardarFecha(id) {
+  var datos = { id: id || '', cursoId: $('fCurso').value, dia: $('fDia').value, hIni: $('fIni').value, hFin: $('fFin').value, modalidad: $('fMod').value, lugar: $('fLugar').value, institucion: $('fInst').value, cupo: $('fCupo').value, instructor: $('fInstr').value, estado: $('fEstado').value, publica: $('fPub').checked, notas: $('fNotas').value };
+  $('fErr').textContent = '';
+  ocupado($('fBtn'), true);
+  api('fechaGuardar', datos).then(function (nid) {
+    toast(id ? 'Fecha actualizada' : 'Fecha creada');
+    verCursos();
+    if (!id) setTimeout(function () { modalLink(nid); }, 400);
+  }).catch(function (e) { ocupado($('fBtn'), false); $('fErr').textContent = e.message; });
+}
+function editarFecha(i) { var f = S.datos.cursos.fechas[i]; $('cardFecha').innerHTML = formFecha(f); $('cardFecha').scrollIntoView({ behavior: 'smooth' }); }
+function cancelarEdicionFecha() { $('cardFecha').innerHTML = formFecha(null); }
+
+function tablaFechas(fechas) {
+  if (!fechas.length) return '<p class="vacio">Todavía no hay fechas.</p>';
+  return '<div class="scroll"><table class="tabla"><tr><th>Fecha</th><th>Curso</th><th>Lugar</th><th>Cupo</th><th>Estado</th><th></th></tr>' + fechas.map(function (f, i) {
+    return '<tr' + (f.pasada ? ' style="opacity:.6"' : '') + '><td style="white-space:nowrap">' + esc(f.fechaCorta) + '<div style="font-size:11.5px;color:var(--gris)">' + esc(f.horario) + '</div></td><td>' + esc(f.curso) + (f.publica ? '' : ' <span class="chip c-gris" title="No se muestra en el formulario público">privada</span>') + '</td><td>' + esc(f.institucion ? f.institucion + ' · ' + f.lugar : f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + '</td><td>' + chipEstado(f.estado) + '</td>' +
+      '<td style="white-space:nowrap;text-align:right"><button class="btn chico" onclick="ir(\'inscriptos\',\'' + f.id + '\')">Inscriptos</button> <button class="btn chico" onclick="modalLink(\'' + f.id + '\')">Link</button> <button class="btn chico" onclick="editarFecha(' + i + ')">Editar</button> <button class="btn chico" onclick="borrarFecha(\'' + f.id + '\',' + f.ocupados + ')" title="Eliminar">🗑</button></td></tr>';
+  }).join('') + '</table></div>';
+}
+
+function modalLink(fechaId) {
+  if (!S.urlForm) { toast('Todavía no hay link del formulario. Volvé a ingresar al sistema desde GitHub.', true); return; }
+  var l = linkForm(fechaId, 'link'), q = linkForm(fechaId, 'qr'), g = linkForm('', 'link');
+  abrirModal('<h3>Links de inscripción</h3><p style="color:var(--gris);font-size:13px;margin-top:0">Cada inscripción queda marcada con su origen.</p>' +
+    '<label>Link de esta fecha (para WhatsApp o Instagram)</label><div class="linkbox"><input type="text" readonly value="' + esc(l) + '"><button class="btn" onclick="copiar(\'' + l + '\')">Copiar</button></div>' +
+    '<label>Link de esta fecha para un QR (folletos)</label><div class="linkbox"><input type="text" readonly value="' + esc(q) + '"><button class="btn" onclick="copiar(\'' + q + '\')">Copiar</button></div>' +
+    '<label>Link general (todos los cursos con lugar)</label><div class="linkbox"><input type="text" readonly value="' + esc(g) + '"><button class="btn" onclick="copiar(\'' + g + '\')">Copiar</button></div>' +
+    '<p class="pie">El QR para imprimir llega en la Etapa 5. Mientras tanto podés armarlo pegando el link en cualquier generador de QR.</p>' +
+    '<div class="modal-pie"><a class="btn" href="' + esc(l) + '" target="_blank">Abrir el formulario</a><button class="btn rojo" onclick="cerrarModal()">Listo</button></div>');
+}
+
+function borrarFecha(id, n) {
+  abrirModal('<h3>¿Eliminar esta fecha?</h3><p>' + (n ? 'Tiene <b>' + n + ' inscripto(s)</b>. Se borran también sus inscripciones (las personas quedan guardadas). ' : '') + 'Antes de borrar se guarda una copia en tu Drive, en «Salvarte · Archivos / Respaldos».</p><p style="color:var(--gris);font-size:13px">Si solo se suspendió, mejor cambiá el estado a «Cancelado».</p>' +
+    '<div class="modal-pie"><button class="btn" onclick="cerrarModal()">No, volver</button><button class="btn rojo" id="bBorrar" onclick="confirmarBorrarFecha(\'' + id + '\')">Sí, eliminar</button></div>');
+}
+function confirmarBorrarFecha(id) { ocupado($('bBorrar'), true, 'Eliminando…'); api('fechaEliminar', id).then(function () { cerrarModal(); toast('Fecha eliminada (respaldada en Drive)'); verCursos(); }).catch(function (e) { ocupado($('bBorrar'), false); fallo(e); }); }
+
+function modalCurso(i) {
+  var c = i != null ? S.datos.cursos.cursos[i] : { activo: true, certificado: 'ACES', categoria: 'Prevención' };
+  abrirModal('<h3>' + (i != null ? 'Editar curso' : 'Curso nuevo') + '</h3>' +
+    '<label>Nombre</label><input type="text" id="kNom" value="' + esc(c.nombre || '') + '">' +
+    '<div class="grid2"><div><label>Nombre corto (para listas)</label><input type="text" id="kCorto" value="' + esc(c.corto || '') + '"></div><div><label>Público</label><input type="text" id="kPub" value="' + esc(c.publico || '') + '"></div></div>' +
+    '<div class="grid2"><div><label>Duración (horas)</label><input type="number" id="kDur" min="0" step="0.5" value="' + esc(c.duracion != null ? c.duracion : '') + '"></div><div><label>Precio por persona ($)</label><input type="number" id="kPre" min="0" value="' + esc(c.precio != null ? c.precio : '') + '"></div></div>' +
+    '<div class="grid2"><div><label>Material</label><input type="text" id="kMat" value="' + esc(c.material || '') + '"></div><div><label>Link del material (Drive)</label><input type="text" id="kLink" value="' + esc(c.linkMaterial || '') + '" placeholder="https://drive.google.com/…"></div></div>' +
+    '<div class="grid2"><div><label>Certificado</label><select id="kCert"><option' + (c.certificado === 'ACES' ? ' selected' : '') + '>ACES</option><option' + (c.certificado === 'Salvarte' ? ' selected' : '') + ' value="Salvarte">Salvarte (curso propio)</option></select></div><div><label>Categoría (color en la agenda)</label><select id="kCat">' + ['Emergencias y RCP', 'Prevención', 'Escuelas'].map(function (x) { return '<option' + (x === c.categoria ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div></div>' +
+    '<label>Nombre de la certificación en ACES</label><input type="text" id="kAces" value="' + esc(c.certACES || '') + '">' +
+    '<label>Contenido (temas del curso)</label><textarea id="kCont" style="min-height:70px">' + esc(c.contenido || '') + '</textarea>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro)"><input type="checkbox" id="kAct"' + (c.activo ? ' checked' : '') + '> Curso activo</label>' +
+    '<div class="err" id="kErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="kBtn" onclick="guardarCurso(\'' + (c.id || '') + '\')">Guardar</button></div>');
+}
+function guardarCurso(id) {
+  var d = { id: id, nombre: $('kNom').value, corto: $('kCorto').value, publico: $('kPub').value, duracion: $('kDur').value, precio: $('kPre').value, material: $('kMat').value, linkMaterial: $('kLink').value, certificado: $('kCert').value, categoria: $('kCat').value, certACES: $('kAces').value, contenido: $('kCont').value, activo: $('kAct').checked };
+  ocupado($('kBtn'), true);
+  api('cursoGuardar', d).then(function () { cerrarModal(); toast('Curso guardado'); verCursos(); }).catch(function (e) { ocupado($('kBtn'), false); $('kErr').textContent = e.message; });
+}
+
+// ================= INSCRIPTOS =================
+function verInscriptos(fechaId) {
+  api('inscriptosListar', typeof fechaId === 'string' ? fechaId : '').then(function (d) {
+    S.datos.insc = d;
+    var esAdmin = d.rol === 'Administrador';
+    if (!d.fecha) {
+      $('main').innerHTML = '<div class="cab"><div><h1>Inscriptos</h1></div></div><div class="card vacio">' + (esAdmin ? 'Todavía no hay fechas de curso. Creá una en «Cursos».' : 'No tenés fechas asignadas.') + '</div>';
+      return;
+    }
+    var f = d.fecha;
+    var h = '<div class="selfecha"><select onchange="ir(\'inscriptos\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
+    h += '<div class="cab"><div><h1>' + esc(f.curso) + '</h1><div class="bajada">' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.institucion ? f.institucion + ' · ' : '') + (f.lugar || 'lugar a confirmar')) + ' · ' + f.ocupados + ' de ' + f.cupo + ' lugares' + (f.espera ? ' · ' + f.espera + ' en espera' : '') + '</div></div>';
+    if (esAdmin) h += '<div class="acciones"><button class="btn" onclick="modalLink(\'' + f.id + '\')">Link de inscripción</button><button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Inscribir</button></div>';
+    h += '</div>';
+
+    var conf = d.filas.filter(function (x) { return x.estado === 'Confirmada'; });
+    var esp = d.filas.filter(function (x) { return x.estado === 'Lista de espera'; });
+    if (esAdmin) h += '<div class="barra-sel">Tocá los estados para cambiarlos: <b>Pago</b> (Debe → Seña → Pagó), <b>Asistió</b> y <b>Evaluación</b>. El envío de mails a varios llega en la Etapa 2.</div>';
+
+    if (!conf.length) h += '<div class="card vacio">Todavía no hay inscriptos en esta fecha.' + (esAdmin ? ' Compartí el link de inscripción o cargalos con «+ Inscribir».' : '') + '</div>';
+    else {
+      h += '<div class="card scroll tabla-escritorio" style="padding:0"><table class="tabla"><tr><th>Apellido y nombre</th><th>DNI</th>' + (esAdmin ? '<th>Teléfono</th><th>Mail</th><th>Origen</th><th>Pago</th>' : '') + '<th>Asistió</th><th>Evaluación</th>' + (esAdmin ? '<th>Certificado</th><th></th>' : '') + '</tr>' +
+        conf.map(function (x) {
+          return '<tr><td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '</td><td>' + esc(x.dni) + '</td>' +
+            (esAdmin ? '<td>' + esc(x.whatsapp) + '</td><td style="font-size:12.5px">' + esc(x.mail) + '</td><td>' + chipOrigen(x.origen) + '</td><td>' + btnPago(x) + '</td>' : '') +
+            '<td>' + btnAsistio(x) + '</td><td>' + btnEval(x) + '</td>' +
+            (esAdmin ? '<td>' + (x.estadoACES ? '<span class="chip c-amarillo">' + esc(x.estadoACES) + '</span>' : '<span class="chip c-gris">—</span>') + '</td><td style="white-space:nowrap"><button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button></td>' : '') + '</tr>';
+        }).join('') + '</table></div>';
+      // Versión celular
+      h += '<div class="cards-cel">' + (esAdmin ? '' : '<p style="color:var(--gris);font-size:12.5px;margin:0 0 8px">Tocá «Asistió» y «Evaluación» en cada persona.</p>') + conf.map(function (x) {
+        return '<div class="persona"><div class="fila1"><span class="nom">' + esc(x.apellido + ', ' + x.nombre) + '</span>' + (esAdmin ? btnPago(x) : '') + '</div><div class="det">DNI ' + esc(x.dni) + (esAdmin && x.whatsapp ? ' · ' + esc(x.whatsapp) : '') + '</div>' +
+          '<div class="botones">' + btnAsistio(x, true) + btnEval(x, true) + (esAdmin ? '<button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button>' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    if (esAdmin && esp.length) {
+      h += '<div class="card"><h2>Lista de espera (' + esp.length + ')</h2><table class="tabla">' + esp.map(function (x) {
+        return '<tr><td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '<div style="font-size:11.5px;color:var(--gris)">Anotado ' + esc(x.creado) + ' · ' + esc(x.mail) + '</div></td><td style="text-align:right;white-space:nowrap"><button class="btn chico rojo" onclick="confirmarEspera(\'' + x.id + '\')">Darle el lugar</button> <button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button></td></tr>';
+      }).join('') + '</table></div>';
+    }
+    if (esAdmin) h += '<div class="cols" style="grid-template-columns:1fr 1fr"><div class="card"><h2>El día del curso</h2><p style="margin:0;font-size:13px;color:var(--gris)">El instructor marca «Asistió» y «Aprobado» desde el celular. Al aprobar, la persona queda lista para «Pasar a ACES» (Etapa 3).</p></div><div class="card"><h2>Inscripción</h2><p style="margin:0;font-size:13px;color:var(--gris)">Se carga a mano con «+ Inscribir», o cada persona completa el formulario y entra sola acá con su origen.</p></div></div>';
+    $('main').innerHTML = h;
+  }).catch(fallo);
+}
+
+function btnPago(x) { return '<button class="chip ' + ({ 'Pagó': 'c-verde', 'Seña': 'c-amarillo' }[x.pago] || 'c-rojo') + '" onclick="ciclar(\'' + x.id + '\',\'Pago\')" title="Tocá para cambiar">' + esc(x.pago || 'Debe') + '</button>'; }
+function btnAsistio(x, grande) {
+  var t = x.asistio === 'Sí' ? 'Asistió' : x.asistio === 'No' ? 'Ausente' : (grande ? 'Marcar asistencia' : '—');
+  var c = x.asistio === 'Sí' ? 'c-verde' : x.asistio === 'No' ? 'c-rojo' : 'c-gris';
+  return '<button class="chip ' + c + '"' + (grande ? ' style="padding:7px 12px;font-size:12.5px"' : '') + ' onclick="ciclar(\'' + x.id + '\',\'Asistió\')">' + t + '</button>';
+}
+function btnEval(x, grande) {
+  var t = x.evaluacion || (grande ? 'Evaluación' : '—');
+  var c = x.evaluacion === 'Aprobado' ? 'c-verde' : x.evaluacion === 'Desaprobado' ? 'c-rojo' : 'c-gris';
+  return '<button class="chip ' + c + '"' + (grande ? ' style="padding:7px 12px;font-size:12.5px"' : '') + ' onclick="ciclar(\'' + x.id + '\',\'Evaluación\')">' + esc(t) + '</button>';
+}
+var CICLOS = { 'Pago': ['Debe', 'Seña', 'Pagó'], 'Asistió': ['', 'Sí', 'No'], 'Evaluación': ['', 'Aprobado', 'Desaprobado'] };
+var CAMPO = { 'Pago': 'pago', 'Asistió': 'asistio', 'Evaluación': 'evaluacion' };
+function ciclar(id, campo) {
+  var x = S.datos.insc.filas.find(function (r) { return r.id === id; }); if (!x) return;
+  var c = CICLOS[campo], actual = x[CAMPO[campo]] || (campo === 'Pago' ? 'Debe' : '');
+  var nuevo = c[(c.indexOf(actual) + 1) % c.length];
+  if (campo === 'Evaluación' && nuevo === 'Aprobado' && x.asistio === 'No') { toast('Primero marcá que asistió', true); return; }
+  var previo = actual;
+  x[CAMPO[campo]] = nuevo; redibujarInscriptos();
+  api('inscripcionCambiar', id, campo, nuevo).then(function (cambios) {
+    if (cambios['Estado ACES'] !== undefined) x.estadoACES = cambios['Estado ACES'];
+    if (cambios['Evaluación'] !== undefined) x.evaluacion = cambios['Evaluación'];
+    redibujarInscriptos();
+  }).catch(function (e) { x[CAMPO[campo]] = previo; redibujarInscriptos(); fallo(e); });
+}
+function redibujarInscriptos() {
+  // Vuelve a pintar con los datos que ya están en memoria (sin ir al servidor)
+  var d = S.datos.insc, y = window.scrollY;
+  var orig = api; api = function () { return Promise.resolve(d); };
+  try { verInscriptos(d.fecha.id); } finally { api = orig; }
+  setTimeout(function () { window.scrollTo(0, y); }, 0);
+}
+
+function confirmarEspera(id) {
+  api('inscripcionConfirmar', id).then(function (r) {
+    toast(r.sobrecupo ? 'Confirmada (ojo: quedó sobre el cupo)' : 'Confirmada' + (r.mail ? ' y se le mandó el mail' : ''));
+    ir('inscriptos', S.datos.insc.fecha.id);
+  }).catch(fallo);
+}
+
+function camposPersona(p) {
+  p = p || {};
+  return '<div class="grid2"><div id="w_nombre"><label>Nombre *</label><input type="text" id="pNombre" value="' + esc(p.nombre || '') + '"></div><div id="w_apellido"><label>Apellido *</label><input type="text" id="pApellido" value="' + esc(p.apellido || '') + '"></div></div>' +
+    '<div class="grid2"><div id="w_dni"><label>DNI *</label><input type="text" inputmode="numeric" id="pDni" value="' + esc(p.dni || '') + '"></div><div id="w_fechaNac"><label>Fecha de nacimiento</label><input type="text" inputmode="numeric" id="pNac" placeholder="dd/mm/aaaa" value="' + esc(p.fechaNac || '') + '"></div></div>' +
+    '<div class="grid2"><div id="w_mail"><label>Mail</label><input type="email" id="pMail" value="' + esc(p.mail || '') + '"></div><div id="w_whatsapp"><label>WhatsApp</label><input type="text" inputmode="tel" id="pWa" value="' + esc(p.whatsapp || '') + '"></div></div>' +
+    '<div class="grid2"><div><label>Localidad</label><input type="text" id="pLoc" value="' + esc(p.localidad || '') + '"></div><div><label>Institución / empresa</label><input type="text" id="pInst" value="' + esc(p.institucion || '') + '"></div></div>';
+}
+function leerPersona() { return { nombre: $('pNombre').value, apellido: $('pApellido').value, dni: $('pDni').value, fechaNac: $('pNac').value, mail: $('pMail').value, whatsapp: $('pWa').value, localidad: $('pLoc').value, institucion: $('pInst').value }; }
+function mostrarErrores(err) {
+  Array.prototype.forEach.call(document.querySelectorAll('#modalBox .campo-err'), function (n) { n.classList.remove('campo-err'); var m = n.querySelector('.msg'); if (m) m.remove(); });
+  Object.keys(err || {}).forEach(function (k) { var w = $('w_' + k); if (w) { w.classList.add('campo-err'); var m = document.createElement('div'); m.className = 'msg'; m.textContent = err[k]; w.appendChild(m); } });
+}
+
+function modalInscribir(fechaId) {
+  abrirModal('<h3>Inscribir a mano</h3><p style="color:var(--gris);font-size:13px;margin-top:0">Si el DNI ya está cargado, se actualizan sus datos. Para pasar a ACES conviene completar todo.</p>' + camposPersona() +
+    '<div class="grid2"><div><label>Forma de pago</label><select id="pForma"><option value="">—</option><option>Transferencia</option><option>Efectivo</option><option>Lo paga la institución</option></select></div><div><label>Notas</label><input type="text" id="pNotas"></div></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro);margin-top:12px"><input type="checkbox" id="pMandar" checked> Mandarle el mail de confirmación</label>' +
+    '<div class="err" id="pErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="pBtn" onclick="guardarInscripcionManual(\'' + fechaId + '\')">Inscribir</button></div>');
+}
+function guardarInscripcionManual(fechaId) {
+  var d = leerPersona(); d.formaPago = $('pForma').value; d.notas = $('pNotas').value;
+  $('pErr').textContent = ''; ocupado($('pBtn'), true);
+  api('inscribirManual', fechaId, d, $('pMandar').checked).then(function (r) {
+    ocupado($('pBtn'), false);
+    if (!r.ok) { mostrarErrores(r.errores); $('pErr').textContent = r.mensaje || 'Revisá los datos marcados.'; return; }
+    cerrarModal();
+    toast('Inscripción guardada' + (r.sobrecupo ? ' (quedó sobre el cupo)' : '') + (r.mail ? ' · mail enviado' : ''));
+    ir('inscriptos', fechaId);
+  }).catch(function (e) { ocupado($('pBtn'), false); $('pErr').textContent = e.message; });
+}
+
+function modalPersona(insId) {
+  var x = S.datos.insc.filas.find(function (r) { return r.id === insId; });
+  abrirModal('<h3>' + esc(x.nombre + ' ' + x.apellido) + '</h3><p style="color:var(--gris);font-size:12.5px;margin-top:0">Origen: ' + esc(x.origen) + ' · Inscripto: ' + esc(x.creado) + (x.formaPago ? ' · Pago: ' + esc(x.formaPago) : '') + '</p>' + camposPersona(x) +
+    '<div class="err" id="pErr"></div><div class="modal-pie" style="justify-content:space-between"><button class="btn" style="color:var(--rojo)" onclick="darBaja(\'' + insId + '\')">Dar de baja</button><span style="display:flex;gap:8px"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="pBtn" onclick="guardarPersona(\'' + x.perId + '\')">Guardar</button></span></div>');
+}
+function guardarPersona(perId) {
+  ocupado($('pBtn'), true);
+  api('personaGuardar', perId, leerPersona()).then(function (r) {
+    ocupado($('pBtn'), false);
+    if (!r.ok) { mostrarErrores(r.errores); $('pErr').textContent = 'Revisá los datos marcados.'; return; }
+    cerrarModal(); toast('Datos guardados'); ir('inscriptos', S.datos.insc.fecha.id);
+  }).catch(function (e) { ocupado($('pBtn'), false); $('pErr').textContent = e.message; });
+}
+function darBaja(insId) {
+  if (!confirm('¿Dar de baja esta inscripción? La persona libera su lugar (queda registrado en la planilla).')) return;
+  api('inscripcionBaja', insId).then(function (r) {
+    cerrarModal(); toast(r.espera ? 'Baja hecha. Hay ' + r.espera + ' en lista de espera.' : 'Baja hecha');
+    ir('inscriptos', S.datos.insc.fecha.id);
+  }).catch(fallo);
+}
+
+// ================= MAILS =================
+function verMails(clave) {
+  api('plantillasListar').then(function (d) {
+    S.datos.mails = d;
+    var sel = (typeof clave === 'string' && clave) || 'confirmacion';
+    var h = '<div class="cab"><div><h1>Mails predispuestos</h1><div class="bajada">Plantillas que editás una vez. Los datos entre llaves se completan solos. El texto entre ** ** sale en negrita.</div></div></div>';
+    h += '<div class="cols" style="grid-template-columns:300px 1fr"><div class="card mail-lista">' + d.plantillas.map(function (p) {
+      return '<a class="' + (p.clave === sel ? 'on' : '') + '" onclick="verMails(\'' + p.clave + '\')"><b>' + esc(p.nombre) + '</b><span>' + esc(p.cuando) + '</span></a>';
+    }).join('') + '</div><div class="card" id="editorMail"></div></div>';
+    $('main').innerHTML = h;
+    editorMail(sel);
+  }).catch(fallo);
+}
+function editorMail(clave) {
+  var p = S.datos.mails.plantillas.find(function (x) { return x.clave === clave; });
+  var auto = clave === 'confirmacion' || clave === 'lista_espera';
+  $('editorMail').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.nombre) + '</h2><div class="acciones"><button class="btn" onclick="restaurarPlantilla(\'' + clave + '\')">Volver al original</button><button class="btn" onclick="probarPlantilla(\'' + clave + '\')">Mandarme una prueba</button><button class="btn rojo" id="mBtn" onclick="guardarPlantilla(\'' + clave + '\')">Guardar</button></div></div>' +
+    (auto ? '' : '<p class="barra-sel" style="margin:10px 0 0">Esta plantilla ya se puede editar. Se empieza a usar en la etapa que figura en la lista.</p>') +
+    '<label>Asunto</label><input type="text" id="mAsunto" value="' + esc(p.asunto) + '">' +
+    '<label>Mensaje</label><textarea id="mMensaje" style="min-height:280px">' + esc(p.mensaje) + '</textarea>' +
+    '<div style="font-size:12px;color:var(--gris);margin-top:8px">Datos disponibles (tocá uno para agregarlo donde está el cursor):</div><div class="vars">' +
+    S.datos.mails.variables.map(function (v) { return '<button type="button" onclick="insertarVar(\'{' + v + '}\')">{' + v + '}</button>'; }).join('') + '</div>';
+}
+function insertarVar(v) {
+  var t = $('mMensaje'), i = t.selectionStart || t.value.length, j = t.selectionEnd || i;
+  t.value = t.value.slice(0, i) + v + t.value.slice(j); t.focus(); t.selectionStart = t.selectionEnd = i + v.length;
+}
+function guardarPlantilla(clave) {
+  ocupado($('mBtn'), true);
+  api('plantillaGuardar', clave, $('mAsunto').value, $('mMensaje').value).then(function () {
+    ocupado($('mBtn'), false); toast('Plantilla guardada');
+    var p = S.datos.mails.plantillas.find(function (x) { return x.clave === clave; }); p.asunto = $('mAsunto').value; p.mensaje = $('mMensaje').value;
+  }).catch(function (e) { ocupado($('mBtn'), false); fallo(e); });
+}
+function restaurarPlantilla(clave) {
+  if (!confirm('¿Volver al texto original? Se pierde lo que cambiaste en esta plantilla.')) return;
+  api('plantillaRestaurar', clave).then(function (r) { $('mAsunto').value = r.asunto; $('mMensaje').value = r.mensaje; var p = S.datos.mails.plantillas.find(function (x) { return x.clave === clave; }); p.asunto = r.asunto; p.mensaje = r.mensaje; toast('Plantilla restaurada'); }).catch(fallo);
+}
+function probarPlantilla(clave) {
+  api('plantillaPrueba', clave, $('mAsunto').value, $('mMensaje').value).then(function (para) { toast('Prueba enviada a ' + para); }).catch(fallo);
+}
+
+// ================= CONFIGURACIÓN =================
+function verConfig() {
+  var h = '<div class="cab"><div><h1>Configuración</h1><div class="bajada">' + esc(S.version) + '</div></div></div>';
+  var miClave = '<div class="card"><h2>Mi clave</h2><div class="grid3"><div><label>Clave actual</label><input type="password" id="xA"></div><div><label>Clave nueva</label><input type="password" id="xN"></div><div><label>Repetir</label><input type="password" id="xN2"></div></div><div class="err" id="xErr"></div><div style="text-align:right"><button class="btn" id="xBtn" onclick="cambiarMiClave()">Cambiar clave</button></div></div>';
+  if (S.rol !== 'Administrador') { $('main').innerHTML = h + miClave; return; }
+  Promise.all([api('configLeer'), api('usuariosListar')]).then(function (r) {
+    var c = r[0], us = r[1];
+    S.datos.usuarios = us;
+    var g = linkForm('', 'link');
+    h += '<div class="card"><h2>Links del sistema</h2>' +
+      (g ? '<label>Formulario público de inscripción (todos los cursos)</label><div class="linkbox"><input type="text" readonly value="' + esc(g) + '"><button class="btn" onclick="copiar(\'' + g + '\')">Copiar</button></div>' : '') +
+      (c.urlSistema ? '<label>Este sistema privado</label><div class="linkbox"><input type="text" readonly value="' + esc(c.urlSistema) + '"><button class="btn" onclick="copiar(\'' + c.urlSistema + '\')">Copiar</button></div>' : '') +
+      (c.url ? '<label>Motor en Google (va en config.js)</label><div class="linkbox"><input type="text" readonly value="' + esc(c.url) + '"><button class="btn" onclick="copiar(\'' + c.url + '\')">Copiar</button></div>' : '') +
+      (c.cuota != null ? '<p class="pie">Mails disponibles hoy en tu Gmail: ' + c.cuota + '</p>' : '') + '</div>';
+    h += '<div class="card"><h2>Tus datos</h2>' + c.filas.map(function (f, i) {
+      var ro = f.clave === 'Carpeta de Drive (ID)';
+      var largo = f.clave === 'Datos de pago';
+      return '<label>' + esc(f.clave) + '</label>' + (largo ? '<textarea id="cfg' + i + '" style="min-height:70px">' + esc(f.valor) + '</textarea>' : '<input type="text" id="cfg' + i + '" value="' + esc(f.valor) + '"' + (ro ? ' readonly style="background:#FAF8F6"' : '') + '>') + '<div style="font-size:11.5px;color:var(--gris2);margin-top:2px">' + esc(f.desc) + '</div>';
+    }).join('') + '<div style="text-align:right;margin-top:12px"><button class="btn rojo" id="cfgBtn" onclick="guardarConfig()">Guardar datos</button></div></div>';
+    S.datos.cfg = c.filas;
+    h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Usuarios</h2><button class="btn rojo chico" onclick="modalUsuario()">+ Nuevo usuario</button></div><div class="scroll"><table class="tabla"><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Último ingreso</th><th></th></tr>' +
+      us.map(function (u, i) {
+        return '<tr' + (u.activo ? '' : ' style="opacity:.5"') + '><td>' + esc(u.usuario) + (u.bloqueado ? ' <span class="chip c-rojo">bloqueado</span>' : '') + '</td><td>' + esc(u.nombre) + '</td><td>' + esc(u.rol) + '</td><td style="font-size:12px">' + esc(u.ultimo || '—') + '</td><td style="white-space:nowrap;text-align:right"><button class="btn chico" onclick="modalUsuario(' + i + ')">Editar</button> <button class="btn chico" onclick="resetearUsuario(\'' + esc(u.usuario) + '\')">Clave temporal</button></td></tr>';
+      }).join('') + '</table></div></div>';
+    h += miClave;
+    $('main').innerHTML = h;
+  }).catch(fallo);
+}
+function guardarConfig() {
+  var v = {}; S.datos.cfg.forEach(function (f, i) { v[f.clave] = $('cfg' + i).value; });
+  ocupado($('cfgBtn'), true);
+  api('configGuardar', v).then(function () { ocupado($('cfgBtn'), false); toast('Datos guardados'); }).catch(function (e) { ocupado($('cfgBtn'), false); fallo(e); });
+}
+function cambiarMiClave() {
+  $('xErr').textContent = '';
+  if ($('xN').value !== $('xN2').value) { $('xErr').textContent = 'Las dos claves nuevas no coinciden.'; return; }
+  ocupado($('xBtn'), true);
+  api('cambiarClave', $('xA').value, $('xN').value).then(function () { ocupado($('xBtn'), false); ['xA', 'xN', 'xN2'].forEach(function (i) { $(i).value = ''; }); toast('Clave cambiada'); }).catch(function (e) { ocupado($('xBtn'), false); $('xErr').textContent = e.message; });
+}
+function modalUsuario(i) {
+  var u = i != null ? S.datos.usuarios[i] : { rol: 'Instructor', activo: true };
+  var nuevo = i == null;
+  abrirModal('<h3>' + (nuevo ? 'Nuevo usuario' : 'Editar usuario') + '</h3>' +
+    '<div class="grid2"><div><label>Usuario (para ingresar)</label><input type="text" id="uUsr" autocapitalize="none" value="' + esc(u.usuario || '') + '"' + (nuevo ? '' : ' readonly style="background:#FAF8F6"') + '></div><div><label>Nombre y apellido</label><input type="text" id="uNom" value="' + esc(u.nombre || '') + '"></div></div>' +
+    '<div class="grid2"><div><label>Rol</label><select id="uRol"><option' + (u.rol === 'Instructor' ? ' selected' : '') + '>Instructor</option><option' + (u.rol === 'Administrador' ? ' selected' : '') + '>Administrador</option></select></div><div><label>Mail</label><input type="email" id="uMail" value="' + esc(u.mail || '') + '"></div></div>' +
+    (nuevo ? '' : '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro);margin-top:12px"><input type="checkbox" id="uAct"' + (u.activo ? ' checked' : '') + '> Activo (puede ingresar)</label>') +
+    '<div class="err" id="uErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="uBtn" onclick="guardarUsuario(' + nuevo + ')">Guardar</button></div>');
+}
+function guardarUsuario(nuevo) {
+  var d = { nuevo: nuevo, usuario: $('uUsr').value, nombre: $('uNom').value, rol: $('uRol').value, mail: $('uMail').value, activo: nuevo ? true : $('uAct').checked };
+  ocupado($('uBtn'), true);
+  api('usuarioGuardar', d).then(function (r) {
+    if (r.clave) mostrarClaveTemporal(d.usuario, r.clave); else { cerrarModal(); toast('Usuario guardado'); }
+    verConfig();
+  }).catch(function (e) { ocupado($('uBtn'), false); $('uErr').textContent = e.message; });
+}
+function resetearUsuario(u) {
+  if (!confirm('¿Generar una clave temporal nueva para «' + u + '»? La clave anterior deja de funcionar.')) return;
+  api('usuarioResetear', u).then(function (r) { mostrarClaveTemporal(u, r.clave); verConfig(); }).catch(fallo);
+}
+function mostrarClaveTemporal(u, c) {
+  abrirModal('<h3>Clave temporal</h3><p>Pasale estos datos a la persona. En su primer ingreso el sistema le pide elegir su propia clave.</p><div class="card" style="font-size:15px">Usuario: <b>' + esc(u) + '</b><br>Clave temporal: <b style="font-family:ui-monospace,monospace">' + esc(c) + '</b></div><p class="pie">Esta clave no se vuelve a mostrar.</p><div class="modal-pie"><button class="btn" onclick="copiar(\'Usuario: ' + esc(u) + ' · Clave temporal: ' + esc(c) + ' · Link: ' + esc(S.urlSistema) + '\')">Copiar</button><button class="btn rojo" onclick="cerrarModal()">Listo</button></div>');
+}
+
+// ================= Arranque =================
+(function () {
+  var t = leerToken();
+  if (!window.API_URL || API_URL.indexOf('https://script.google.com/') !== 0) { $('vLogin').classList.remove('hidden'); $('lErr').textContent = 'Falta pegar la dirección del motor en el archivo config.js.'; return; }
+  if (!t) { $('vLogin').classList.remove('hidden'); return; }
+  llamar('retomarSesion', t).then(entrar).catch(function () { guardarToken(null); $('vLogin').classList.remove('hidden'); });
+})();
+</script>
+</body>
+</html>
