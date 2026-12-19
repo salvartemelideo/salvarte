@@ -4,4 +4,4 @@
 //  termina en /exec. La encontrás en Apps Script → Implementar →
 //  Gestionar implementaciones.
 // ============================================================
-var API_URL = 'PEGÁ_ACÁ_LA_URL_QUE_TERMINA_EN_/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbzirZBERZnY3L_8vyPieP8BXyoVVzEqLfJld1mLRi-gaeYI08P2IFhXMOoEARk8YNGhSw/exec';
