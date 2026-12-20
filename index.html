@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 :root{--rojo:#B42318;--rojo2:#8A1A12;--negro:#1C1917;--crema:#FFF9F5;--borde:#E7E1DC;--gris:#57534E;--gris2:#A8A29E}
 *{box-sizing:border-box}
@@ -48,6 +48,14 @@ input:focus,select:focus{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(180,
 .resumen a{color:var(--rojo);font-size:13px;cursor:pointer;text-decoration:none}
 .opcion{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:11px;padding:12px 13px;margin-bottom:8px;cursor:pointer;font-size:14px}
 .opcion.on{border:2px solid var(--rojo);background:#FEF3F2;padding:11px 12px}
+.persona-g{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.persona-g .cab-g{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:2px}
+.persona-g .cab-g a{color:var(--rojo);font-weight:600;cursor:pointer;font-size:12.5px}
+.persona-g label{font-size:11.5px;margin:6px 0 3px}
+.persona-g input{padding:9px 10px;font-size:15px}
+textarea.pegar{width:100%;min-height:110px;padding:10px;border:1px solid var(--borde);border-radius:10px;font:13px ui-monospace,monospace}
+.res-g{font-size:14px;line-height:1.7;text-align:left;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;margin:14px 0}
+.credencial{display:inline-block;margin-top:6px;font-size:12px;color:#067647;font-weight:600;text-decoration:none;border:1px solid #ABEFC6;background:#F3FCF6;border-radius:20px;padding:4px 10px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:12px 0;cursor:pointer;line-height:1.4}
 .check input{width:20px;height:20px;accent-color:var(--rojo);flex-shrink:0;margin:0}
 .pie{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;padding:12px 18px 18px;background:linear-gradient(transparent,var(--crema) 30%);display:flex;gap:10px}
@@ -75,7 +83,7 @@ input:focus,select:focus{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(180,
 <script>
 var P = (function () {
   var q = new URLSearchParams(location.search), o = {};
-  ['fecha', 'p', 'o', 'curso'].forEach(function (k) { o[k] = (q.get(k) || '').replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 60); });
+  ['fecha', 'p', 'o', 'curso', 'g'].forEach(function (k) { o[k] = (q.get(k) || '').replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 60); });
   o.o = o.o || 'link';
   return o;
 })();
@@ -103,6 +111,7 @@ servidor('formDatos', P).then(function (d) {
   else if (d.cursos.length) F.cursoId = d.cursos[0].id;
   // Link personal con fecha: arranca en "Tus datos" (ya completos)
   paso = (d.persona && d.fechaSel) ? 2 : 1;
+  if (P.g === '1' && d.fechaSel) { pasoGrupo(); return; }
   pintar();
 }).catch(function (e) {
   $('cont').innerHTML = '<div class="aviso rojo">No se pudo cargar el formulario. Revisá tu conexión y probá de nuevo en un rato.</div>';
@@ -251,7 +260,70 @@ function pasoListo() {
   $('cont').innerHTML = h;
   pie('');
 }
-function firma() { return '<div class="firma">' + esc((D && D.instructor) || 'Ángel Melideo') + ' · Instructor certificado</div>'; }
+function firma() { return '<div class="firma">' + esc((D && D.instructor) || 'Ángel Melideo') + ' · Instructor certificado' + (D && D.credencial ? '<br><a class="credencial" href="' + esc(D.credencial) + '" target="_blank" rel="noopener">✓ Instructor certificado ACES · Ver credencial</a>' : '') + '</div>'; }
+
+// ================= INSCRIPCIÓN GRUPAL (link para instituciones) =================
+var G = { resp: { nombre: '', mail: '', whatsapp: '', institucion: '' }, filas: [{}, {}, {}], formaPago: 'Lo paga la institución', consentimiento: false, errores: {} };
+var CAMPOS_G = [['nombre', 'Nombre *', 'text'], ['apellido', 'Apellido *', 'text'], ['dni', 'DNI *', 'numeric'], ['fechaNac', 'Fecha de nac. *', 'numeric'], ['mail', 'Mail (opcional)', 'email']];
+function pasoGrupo() {
+  $('barra').classList.add('hidden');
+  var f = buscarFecha(D.fechaSel), c = buscarCurso(f.cursoId) || {};
+  if (!G.resp.institucion && f.institucion) G.resp.institucion = f.institucion;
+  var h = '<h1>Inscripción grupal</h1><p class="bajada"><b style="color:var(--negro)">' + esc(c.nombre) + '</b><br>' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.lugar || 'lugar a confirmar')) + '<br>Lugares libres: ' + Math.max(0, f.libres) + (f.libres <= 0 ? ' (los que se anoten quedan en lista de espera)' : '') + '</p>';
+  h += '<div class="resumen" style="margin-bottom:8px"><b>Quién inscribe</b>' +
+    ['nombre:Tu nombre y apellido *:text', 'mail:Tu mail * (te llega el resumen):email', 'whatsapp:Tu WhatsApp:tel', 'institucion:Institución:text'].map(function (x) {
+      var k = x.split(':'); return '<label>' + k[1] + '</label><input type="' + (k[2] === 'tel' ? 'tel' : k[2]) + '" value="' + esc(G.resp[k[0]]) + '" oninput="G.resp.' + k[0] + '=this.value"' + (G.errores['r' + k[0].charAt(0).toUpperCase() + k[0].slice(1)] ? ' style="border-color:var(--rojo)"' : '') + '>';
+    }).join('') + '</div>';
+  h += '<label style="margin-top:14px">Personas a inscribir (' + G.filas.length + ')</label>';
+  h += G.filas.map(function (p, i) {
+    return '<div class="persona-g"><div class="cab-g"><span>Persona ' + (i + 1) + (p._error ? ' <span style="color:var(--rojo);font-weight:600">· ' + esc(p._error) + '</span>' : '') + '</span>' + (G.filas.length > 1 ? '<a onclick="G.filas.splice(' + i + ',1);pasoGrupo()">Quitar</a>' : '') + '</div><div class="grid2">' +
+      CAMPOS_G.map(function (cg) {
+        return '<div' + (cg[0] === 'mail' ? ' style="grid-column:1/-1"' : '') + '><label>' + cg[1] + '</label><input type="' + (cg[2] === 'email' ? 'email' : 'text') + '"' + (cg[2] === 'numeric' ? ' inputmode="numeric"' : '') + (cg[0] === 'fechaNac' ? ' placeholder="dd/mm/aaaa" maxlength="10" onkeyup="barrasFecha(this)"' : '') + ' value="' + esc(p[cg[0]] || '') + '" oninput="G.filas[' + i + '].' + cg[0] + '=this.value"></div>';
+      }).join('') + '</div></div>';
+  }).join('');
+  h += '<button type="button" class="btn-listo" onclick="G.filas.push({});pasoGrupo()">+ Agregar otra persona</button>';
+  h += '<details style="margin:6px 0 10px"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">¿Tenés la lista en Excel? Pegala acá</summary><p class="bajada" style="margin-top:8px">Copiá las columnas en este orden: <b>Nombre · Apellido · DNI · Fecha de nacimiento · Mail</b> (el mail es opcional) y pegalas.</p><textarea class="pegar" id="pegarExcel" placeholder="María	Sosa	30111222	05/03/2010	maria@ejemplo.com"></textarea><button type="button" class="btn-listo" onclick="pegarExcel()">Agregar las personas pegadas</button></details>';
+  h += '<label>¿Cómo se paga?</label><select onchange="G.formaPago=this.value">' + ['Lo paga la institución', 'Transferencia', 'Efectivo'].map(function (o) { return '<option' + (G.formaPago === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+  h += '<label class="check"><input type="checkbox"' + (G.consentimiento ? ' checked' : '') + ' onchange="G.consentimiento=this.checked"><span>Confirmo que tengo autorización de estas personas (o de sus padres o tutores, si son menores) para que Salvarte use sus datos solo para este curso y para cargarlos en ACES para su certificado. *</span></label>';
+  if (G.errores.consentimiento) h += '<div class="msg">' + esc(G.errores.consentimiento) + '</div>';
+  if (G.aviso) h += '<div class="aviso rojo">' + esc(G.aviso) + '</div>';
+  h += '<div class="trampa"><input type="text" tabindex="-1" autocomplete="off" oninput="G.web=this.value"></div>' + firma();
+  $('cont').innerHTML = h;
+  pie('<button class="btn rojo" id="bGrupo" onclick="enviarGrupo()">Inscribir a ' + G.filas.filter(function (p) { return p.nombre || p.apellido || p.dni; }).length + ' persona(s)</button>');
+}
+function pegarExcel() {
+  var t = $('pegarExcel').value.trim(); if (!t) return;
+  var nuevas = t.split(/\r?\n/).map(function (l) { var c = l.split(/\t|;/).map(function (x) { return x.trim(); }); return { nombre: c[0] || '', apellido: c[1] || '', dni: (c[2] || '').replace(/\D/g, ''), fechaNac: c[3] || '', mail: c[4] || '' }; })
+    .filter(function (p) { return p.nombre && !/^nombre$/i.test(p.nombre); });
+  G.filas = G.filas.filter(function (p) { return p.nombre || p.apellido || p.dni; }).concat(nuevas);
+  if (!G.filas.length) G.filas = [{}];
+  pasoGrupo();
+}
+function enviarGrupo() {
+  G.errores = {}; G.aviso = '';
+  var filas = G.filas.filter(function (p) { return p.nombre || p.apellido || p.dni; });
+  var mal = false;
+  filas.forEach(function (p) {
+    p._error = '';
+    if (!p.nombre || !p.apellido) p._error = 'falta nombre o apellido';
+    else if (!/^\d{7,8}$/.test(String(p.dni || '').replace(/\D/g, ''))) p._error = 'revisá el DNI';
+    else if (!/^\d{2}\/\d{2}\/\d{4}$/.test(p.fechaNac || '')) p._error = 'fecha de nacimiento dd/mm/aaaa';
+    if (p._error) mal = true;
+  });
+  if (!G.resp.nombre || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(G.resp.mail.trim())) { G.aviso = 'Completá tu nombre y un mail válido.'; mal = true; }
+  if (!filas.length) { G.aviso = 'Agregá al menos una persona.'; mal = true; }
+  if (!G.consentimiento) { G.errores.consentimiento = 'Tenés que confirmar la autorización.'; mal = true; }
+  if (mal) { pasoGrupo(); return; }
+  var b = $('bGrupo'); b.disabled = true; b.textContent = 'Inscribiendo… no cierres la página';
+  servidor('formInscribirGrupo', { fechaId: D.fechaSel, responsable: G.resp, filas: filas.map(function (p) { return { nombre: p.nombre, apellido: p.apellido, dni: p.dni, fechaNac: p.fechaNac, mail: p.mail }; }), formaPago: G.formaPago, consentimiento: G.consentimiento, web: G.web || '' })
+    .then(function (r) {
+      if (!r.ok) { G.aviso = r.mensaje || 'Revisá los datos marcados.'; pasoGrupo(); return; }
+      var h = '<div class="listo"><div class="tilde">✓</div><h1>¡Listo!</h1><p class="bajada">Inscribimos a <b style="color:var(--negro)">' + r.inscriptos + ' de ' + r.resultados.length + '</b> persona(s) en<br><b style="color:var(--negro)">' + esc(r.curso) + '</b><br>' + esc(r.fechaLarga) + ' a las ' + esc(r.hora) + '</p>' +
+        '<div class="res-g">' + r.resultados.map(function (x) { return (x.ok ? '✅ ' : '⚠️ ') + esc(x.nombre) + (x.ok ? (x.estado === 'Lista de espera' ? ' <i>(lista de espera)</i>' : '') : ' — <span style="color:var(--rojo)">' + esc(x.error) + '</span>'); }).join('<br>') + '</div>' +
+        '<p class="bajada">Te mandamos el resumen a ' + esc(G.resp.mail) + '.</p>' + (D.whatsapp ? '<a class="btn-listo" href="https://wa.me/' + D.whatsapp + '" target="_blank">💬 Consultar por WhatsApp</a>' : '') + '</div>' + firma();
+      $('cont').innerHTML = h; pie('');
+    }).catch(function () { G.aviso = 'Hubo un problema al enviar. Revisá tu conexión y probá de nuevo.'; pasoGrupo(); });
+}
 </script>
 </body>
 </html>
