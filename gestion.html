@@ -123,6 +123,20 @@ iframe.previa{width:100%;height:520px;border:1px solid var(--borde);border-radiu
 .barra-env{position:sticky;top:0;z-index:5;background:#FFFAEB;border:1px solid #FEDF89;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px;color:#93370D;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .barra-env a{cursor:pointer;font-weight:600;color:#93370D;text-decoration:underline}
 input.chk{width:16px;height:16px;accent-color:var(--rojo);cursor:pointer}
+.prog-wrap{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.prog{flex:1;height:10px;background:#EDE7E2;border-radius:10px;overflow:hidden}
+.prog span{display:block;height:100%;background:var(--rojo);border-radius:10px;transition:width .3s}
+.aces-lista a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--negro);text-decoration:none;font-size:13.5px}
+.aces-lista a:hover{background:#FAF8F6}
+.aces-lista a.on{background:#FEF3F2;font-weight:600}
+.campo-copiar{display:flex;align-items:center;gap:6px;border:1px solid var(--borde);border-radius:9px;padding:4px 4px 4px 11px;background:#fff;min-height:40px}
+.campo-copiar span{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.campo-copiar span.vacio-c{color:var(--rojo);font-size:12.5px}
+.aces-botones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.estados-aces{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.res-subida{margin-top:10px;font-size:13px}
+.res-subida div{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #F0EBE7;flex-wrap:wrap}
+.res-subida select{width:auto;padding:5px 8px;font-size:12.5px}
 /* Tarjetas para el celular (asistencia) */
 .cards-cel{display:none}
 .persona{background:#fff;border:1px solid var(--borde);border-radius:11px;padding:12px;margin-bottom:8px}
@@ -225,7 +239,7 @@ var MENU = [
   { id: 'cursos', t: 'Cursos', admin: true },
   { id: 'agenda', t: 'Agenda', admin: true, pronto: 4, desc: 'Calendario del mes con vistas Mes, Semana y Lista, colores por tipo de curso e inscriptos sobre cupo.' },
   { id: 'inscriptos', t: 'Inscriptos' },
-  { id: 'aces', t: 'ACES', admin: true, pronto: 3, desc: 'Pasar a ACES Point persona por persona con botones «Copiar», barra de avance y subida de certificados.' },
+  { id: 'aces', t: 'ACES', admin: true },
   { id: 'instituciones', t: 'Instituciones', admin: true, pronto: 5, desc: 'Escuelas, empresas y clubes con su contacto, y el link de grupo para anotar a varios.' },
   { id: 'mails', t: 'Mails', admin: true },
   { id: 'documentos', t: 'Documentos', admin: true, pronto: 4, desc: 'Lista de asistencia para firmar, presupuesto para instituciones y certificado Salvarte con número y QR.' },
@@ -350,7 +364,7 @@ function ir(p, extra) {
   window.scrollTo(0, 0);
   var m = MENU.find(function (x) { return x.id === p; });
   if (m && m.pronto) return pantallaPronto(m);
-  ({ inicio: verInicio, cursos: verCursos, inscriptos: verInscriptos, mails: verMails, config: verConfig }[p] || verInicio)(extra);
+  ({ inicio: verInicio, cursos: verCursos, inscriptos: verInscriptos, aces: verAces, mails: verMails, config: verConfig }[p] || verInicio)(extra);
 }
 
 function pantallaPronto(m) {
@@ -394,7 +408,7 @@ function tablaProximos(lista) {
     return '<tr class="clic" onclick="ir(\'inscriptos\',\'' + f.id + '\')"><td style="white-space:nowrap">' + esc(f.fechaCorta) + ' · ' + esc(f.hIni) + '</td><td>' + esc(f.curso) + '</td><td>' + esc(f.institucion || f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + (f.espera ? ' <span class="chip c-gris">+' + f.espera + ' espera</span>' : '') + '</td><td>' + chipEstado(f.estado) + '</td></tr>';
   }).join('') + '</table></div>';
 }
-function accionHacer(i) { var x = S.datos.inicio.paraHacer[i]; if (x.fechaId) ir('inscriptos', x.fechaId); else if (x.pantalla) ir(x.pantalla); }
+function accionHacer(i) { var x = S.datos.inicio.paraHacer[i]; if (x.pantalla) ir(x.pantalla, x.fechaId || ''); else if (x.fechaId) ir('inscriptos', x.fechaId); }
 function marcarAvisos() { api('avisosMarcarLeidos').then(function () { verInicio(); }).catch(fallo); }
 function inscribirDesdeInicio() {
   var f = (S.datos.inicio.proximos || []);
@@ -446,14 +460,14 @@ function formFecha(f) {
     '<div><label>Instructor</label><select id="fInstr">' + d.instructores.map(function (u) { return '<option value="' + esc(u.usuario) + '"' + ((e.instructor || S.usuario) === u.usuario ? ' selected' : '') + '>' + esc(u.nombre) + '</option>'; }).join('') + '</select></div>' +
     '<div><label>Estado</label><select id="fEstado">' + d.estados.map(function (s) { return '<option' + (s === (e.estadoGuardado || 'Abierto') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
     '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro);margin-top:12px"><input type="checkbox" id="fPub"' + (e.publica === false ? '' : ' checked') + '> Mostrar en el formulario público</label>' +
-    '<label>Notas internas</label><input type="text" id="fNotas" value="' + esc(e.notas || '') + '">' +
+    '<div class="grid2"><div><label>Código del curso en ACES (opcional)</label><input type="text" id="fAces" value="' + esc(e.codigoACES || '') + '" placeholder="Lo da ACES Point al crear el curso"></div><div><label>Notas internas</label><input type="text" id="fNotas" value="' + esc(e.notas || '') + '"></div></div>' +
     '<div class="err" id="fErr"></div>' +
     '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">' + (f ? '<button class="btn" onclick="cancelarEdicionFecha()">Cancelar</button>' : '') +
     '<button class="btn rojo" id="fBtn" onclick="guardarFecha(' + (f ? '\'' + f.id + '\'' : '') + ')">' + (f ? 'Guardar cambios' : 'Guardar fecha') + '</button></div>';
 }
 
 function guardarFecha(id) {
-  var datos = { id: id || '', cursoId: $('fCurso').value, dia: $('fDia').value, hIni: $('fIni').value, hFin: $('fFin').value, modalidad: $('fMod').value, lugar: $('fLugar').value, institucion: $('fInst').value, cupo: $('fCupo').value, instructor: $('fInstr').value, estado: $('fEstado').value, publica: $('fPub').checked, notas: $('fNotas').value };
+  var datos = { id: id || '', cursoId: $('fCurso').value, dia: $('fDia').value, hIni: $('fIni').value, hFin: $('fFin').value, modalidad: $('fMod').value, lugar: $('fLugar').value, institucion: $('fInst').value, cupo: $('fCupo').value, instructor: $('fInstr').value, estado: $('fEstado').value, publica: $('fPub').checked, notas: $('fNotas').value, codigoACES: $('fAces').value };
   $('fErr').textContent = '';
   ocupado($('fBtn'), true);
   api('fechaGuardar', datos).then(function (nid) {
@@ -540,7 +554,7 @@ function verInscriptos(fechaId) {
           return '<tr>' + (esAdmin ? '<td><input type="checkbox" class="chk"' + (S.sel[x.id] ? ' checked' : '') + ' onclick="marcar(\'' + x.id + '\',this.checked)"></td>' : '') + '<td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '</td><td>' + esc(x.dni) + '</td>' +
             (esAdmin ? '<td>' + esc(x.whatsapp) + '</td><td style="font-size:12.5px">' + esc(x.mail) + '</td><td>' + chipOrigen(x.origen) + '</td><td>' + btnPago(x) + '</td>' : '') +
             '<td>' + btnAsistio(x) + '</td><td>' + btnEval(x) + '</td>' +
-            (esAdmin ? '<td>' + (x.estadoACES ? '<span class="chip c-amarillo">' + esc(x.estadoACES) + '</span>' : '<span class="chip c-gris">—</span>') + '</td><td style="white-space:nowrap"><button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button></td>' : '') + '</tr>';
+            (esAdmin ? '<td>' + (x.estadoACES ? chipAces(x.estadoACES) : '<span class="chip c-gris">—</span>') + '</td><td style="white-space:nowrap"><button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button></td>' : '') + '</tr>';
         }).join('') + '</table></div>';
       // Versión celular
       h += '<div class="cards-cel">' + (esAdmin ? '' : '<p style="color:var(--gris);font-size:12.5px;margin:0 0 8px">Tocá «Asistió» y «Evaluación» en cada persona.</p>') + conf.map(function (x) {
@@ -662,6 +676,151 @@ function darBaja(insId) {
     cerrarModal(); toast(r.espera ? 'Baja hecha. Hay ' + r.espera + ' en lista de espera.' : 'Baja hecha');
     ir('inscriptos', S.datos.insc.fecha.id);
   }).catch(fallo);
+}
+
+
+// ================= ACES =================
+function chipAces(e) {
+  var m = { 'Aprobado': ['c-gris', 'Falta'], 'Cargado en ACES': ['c-verde', 'Cargado'], 'Certificado ACES': ['c-azul', 'Certificado'], 'Enviado': ['c-verde', 'Enviado'], 'Certificado emitido por ACES': ['c-violeta', 'Emitido por ACES'] }[e] || ['c-gris', e || '—'];
+  return '<span class="chip ' + m[0] + '">' + esc(m[1]) + '</span>';
+}
+function verAces(fechaId) {
+  api('acesListar', typeof fechaId === 'string' ? fechaId : '').then(function (d) {
+    S.datos.aces = d;
+    if (!d.fecha) {
+      $('main').innerHTML = '<div class="cab"><div><h1>Pasar a ACES Point</h1></div></div><div class="card vacio">Todavía no hay personas aprobadas. En <b>Inscriptos</b> marcá «Asistió» y «Aprobado» después del curso: los aprobados aparecen acá, listos para cargar en ACES.</div>';
+      return;
+    }
+    if (S.acesFecha !== d.fecha.id) {
+      S.acesFecha = d.fecha.id; S.acesRes = [];
+      var p = d.filas.findIndex(function (x) { return x.estado === 'Aprobado'; });
+      S.acesIdx = p >= 0 ? p : 0;
+    }
+    if (S.acesIdx >= d.filas.length) S.acesIdx = 0;
+    pintarAces();
+  }).catch(fallo);
+}
+function pintarAces() {
+  var d = S.datos.aces, f = d.fecha, filas = d.filas;
+  var cargados = filas.filter(function (x) { return x.estado !== 'Aprobado'; }).length;
+  var listos = filas.filter(function (x) { return x.estado === 'Certificado ACES' && x.archivo; }).length;
+  var soloCargados = filas.filter(function (x) { return x.estado === 'Cargado en ACES'; }).length;
+  var h = '<div class="selfecha"><select onchange="ir(\'aces\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="cab"><div><h1>' + esc(f.curso) + ' · ' + esc(f.fechaCorta.split(' ')[1]) + '</h1><div class="bajada">Certificación en ACES: «' + esc(d.certACES) + '» · Código del curso en ACES: ' + (d.codigoACES ? esc(d.codigoACES) : '<i>sin cargar</i>') + '</div></div><div class="acciones"><a class="btn" href="' + esc(d.linkAces) + '" target="_blank" rel="noopener">Abrir ACES Point ↗</a></div></div>';
+  h += '<div class="prog-wrap"><div class="prog"><span style="width:' + Math.round(100 * cargados / Math.max(1, filas.length)) + '%"></span></div><b>' + cargados + ' de ' + filas.length + ' cargados en ACES</b></div>';
+  h += '<div class="cols" style="grid-template-columns:minmax(230px,1fr) 2fr"><div class="card aces-lista">' + filas.map(function (x, i) {
+    var chip = (i === S.acesIdx && x.estado === 'Aprobado') ? '<span class="chip c-amarillo">Ahora</span>' : chipAces(x.estado);
+    return '<a class="' + (i === S.acesIdx ? 'on' : '') + '" onclick="S.acesIdx=' + i + ';pintarAces()"><span>' + (x.estado !== 'Aprobado' ? '✓ ' : (i === S.acesIdx ? '› ' : '')) + esc(x.apellido) + ', ' + esc(x.nombre) + '</span>' + chip + '</a>';
+  }).join('') + '</div><div class="card" id="acesPersona">' + fichaAces() + '</div></div>';
+  h += '<div class="cols" style="grid-template-columns:1.6fr 1fr"><div class="card"><h2>Cuando ACES emite los certificados</h2>' +
+    '<p style="margin:0 0 10px;font-size:13px;color:var(--gris)">Descargalos de ACES y subilos acá todos juntos. Salvarte los asocia a cada alumno por DNI o por nombre, los guarda en tu Drive («Salvarte · Archivos / Certificados ACES») y los manda con la plantilla «Certificado».</p>' +
+    '<div class="acciones"><label class="btn" style="margin:0;color:var(--negro);font-size:14px">Subir certificados (PDF)<input type="file" accept="application/pdf,.pdf" multiple style="display:none" onchange="subirCertificados(this)"></label>' +
+    '<button class="btn rojo" onclick="enviarCertificados()"' + (listos ? '' : ' disabled') + '>Enviar certificados (' + listos + ')</button>' +
+    '<button class="btn" onclick="emitidosPorAces()"' + (soloCargados ? '' : ' disabled') + ' title="Si ACES ya les mandó el certificado directamente a los alumnos">ACES ya se los mandó (' + soloCargados + ')</button></div>' +
+    '<div class="res-subida" id="acesRes">' + resultadosSubida() + '</div></div>' +
+    '<div class="card"><h2>Estados de cada alumno</h2><div class="estados-aces">' + chipAces('Aprobado').replace('Falta', 'Aprobado') + ' → ' + chipAces('Cargado en ACES') + ' → ' + chipAces('Certificado ACES') + ' → ' + chipAces('Enviado') + '</div><p class="pie" style="margin-top:10px">Si ACES manda el certificado directo al alumno, queda como ' + chipAces('Certificado emitido por ACES') + '.</p></div></div>';
+  $('main').innerHTML = h;
+}
+var CAMPOS_ACES = [['nombre', 'Nombre'], ['apellido', 'Apellido'], ['dni', 'DNI'], ['fechaNac', 'Fecha de nacimiento'], ['mail', 'Mail'], ['whatsapp', 'Teléfono']];
+function fichaAces() {
+  var d = S.datos.aces, x = d.filas[S.acesIdx];
+  if (!x) return '<p class="vacio">Elegí una persona.</p>';
+  var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">' + (S.acesIdx + 1) + ' de ' + d.filas.length + ' · ' + esc(x.apellido) + ', ' + esc(x.nombre) + '</h2>' + chipAces(x.estado) + '</div>';
+  h += '<div class="grid2" style="margin-top:6px">' + CAMPOS_ACES.map(function (c) {
+    var v = x[c[0]];
+    return '<div><label>' + c[1] + '</label><div class="campo-copiar">' + (v ? '<span>' + esc(v) + '</span><button class="btn chico" onclick="copiarAces(\'' + c[0] + '\')">Copiar</button>' : '<span class="vacio-c">Falta este dato</span><button class="btn chico" onclick="corregirAces()">Completar</button>') + '</div></div>';
+  }).join('') + '</div>';
+  h += '<p class="pie" style="margin-top:12px">Los campos siguen el orden del formulario de ACES. Si ves un dato mal escrito, <a style="cursor:pointer" onclick="corregirAces()">corregilo acá</a> antes de cargarlo.' + (x.archivo ? ' · Certificado guardado en Drive' + (x.nroCert ? ' (N.º ' + esc(x.nroCert) + ')' : '') + '.' : '') + '</p>';
+  h += '<div class="aces-botones"><button class="btn" onclick="moverAces(-1)">‹ Anterior</button><button class="btn" onclick="moverAces(1)">Saltar</button>' +
+    (x.estado === 'Aprobado' ? '<button class="btn rojo" id="acesBtn" onclick="marcarCargado()">✓ Cargado en ACES · Siguiente ›</button>' :
+      (x.estado === 'Cargado en ACES' ? '<button class="btn" onclick="volverFalta()">Volver a «Falta»</button>' : '') + '<button class="btn rojo" onclick="moverAces(1)">Siguiente ›</button>') + '</div>';
+  return h;
+}
+function copiarAces(k) { copiar(String(S.datos.aces.filas[S.acesIdx][k] || '')); }
+function moverAces(dl) { var n = S.datos.aces.filas.length; S.acesIdx = (S.acesIdx + dl + n) % n; pintarAces(); }
+function siguientePendiente() {
+  var fl = S.datos.aces.filas, n = fl.length;
+  for (var k = 1; k <= n; k++) { var j = (S.acesIdx + k) % n; if (fl[j].estado === 'Aprobado') return j; }
+  return -1;
+}
+function marcarCargado() {
+  var x = S.datos.aces.filas[S.acesIdx];
+  ocupado($('acesBtn'), true, 'Guardando…');
+  api('acesMarcar', x.id, 'Cargado en ACES').then(function () {
+    x.estado = 'Cargado en ACES';
+    var j = siguientePendiente();
+    if (j >= 0) S.acesIdx = j; else toast('¡Listo! Ya están todos cargados en ACES.');
+    pintarAces();
+  }).catch(function (e) { ocupado($('acesBtn'), false); fallo(e); });
+}
+function volverFalta() {
+  var x = S.datos.aces.filas[S.acesIdx];
+  api('acesMarcar', x.id, 'Aprobado').then(function () { x.estado = 'Aprobado'; pintarAces(); }).catch(fallo);
+}
+function corregirAces() {
+  var x = S.datos.aces.filas[S.acesIdx];
+  abrirModal('<h3>Corregir datos · ' + esc(x.nombre + ' ' + x.apellido) + '</h3><p style="color:var(--gris);font-size:13px;margin-top:0">Se corrigen en el sistema; después cargalos así en ACES.</p>' + camposPersona(x) +
+    '<div class="err" id="pErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="pBtn" onclick="guardarCorreccionAces(\'' + x.perId + '\')">Guardar</button></div>');
+}
+function guardarCorreccionAces(perId) {
+  ocupado($('pBtn'), true);
+  api('personaGuardar', perId, leerPersona()).then(function (r) {
+    ocupado($('pBtn'), false);
+    if (!r.ok) { mostrarErrores(r.errores); $('pErr').textContent = 'Revisá los datos marcados.'; return; }
+    cerrarModal(); toast('Datos corregidos'); verAces(S.acesFecha);
+  }).catch(function (e) { ocupado($('pBtn'), false); $('pErr').textContent = e.message; });
+}
+function leerBase64(file) {
+  return new Promise(function (ok, mal) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { mal(new Error('No pude leer ' + file.name)); }; r.readAsDataURL(file); });
+}
+function subirCertificados(input) {
+  var files = Array.prototype.slice.call(input.files || []); input.value = '';
+  if (!files.length) return;
+  var fechaId = S.acesFecha;
+  S.acesRes = S.acesRes || [];
+  var i = 0;
+  var siguiente = function () {
+    if (i >= files.length) { toast('Certificados subidos'); return verAces(fechaId); }
+    var file = files[i++];
+    $('acesRes').innerHTML = '<p class="pie">Subiendo ' + i + ' de ' + files.length + ': ' + esc(file.name) + '…</p>' + resultadosSubida();
+    leerBase64(file).then(function (b64) { return api('acesSubir', fechaId, file.name, b64); })
+      .then(function (r) { S.acesRes.unshift(r); siguiente(); })
+      .catch(function (e) { S.acesRes.unshift({ nombre: file.name, error: e.message }); siguiente(); });
+  };
+  siguiente();
+}
+function resultadosSubida() {
+  var res = S.acesRes || [];
+  if (!res.length) return '';
+  var filas = (S.datos.aces && S.datos.aces.filas) || [];
+  var nom = function (id) { var x = filas.find(function (y) { return y.id === id; }); return x ? x.apellido + ', ' + x.nombre : id; };
+  return res.map(function (r, k) {
+    if (r.error) return '<div><b>' + esc(r.nombre) + '</b> <span class="chip c-rojo">' + esc(r.error) + '</span></div>';
+    if (r.insId) return '<div>📄 ' + esc(r.nombre) + ' → <b>' + esc(nom(r.insId)) + '</b> <span class="chip c-verde">por ' + esc(r.como) + '</span></div>';
+    var opts = filas.slice().sort(function (a, b) { return (r.candidatos.indexOf(b.id) >= 0) - (r.candidatos.indexOf(a.id) >= 0); });
+    return '<div>📄 ' + esc(r.nombre) + ' <span class="chip c-amarillo">¿De quién es?</span><select id="asig' + k + '"><option value="">Elegí la persona…</option>' + opts.map(function (x) { return '<option value="' + x.id + '">' + esc(x.apellido + ', ' + x.nombre) + (x.archivo ? ' (ya tiene)' : '') + '</option>'; }).join('') + '</select><button class="btn chico" onclick="asignarCert(' + k + ')">Asignar</button></div>';
+  }).join('');
+}
+function asignarCert(k) {
+  var r = S.acesRes[k], ins = $('asig' + k).value;
+  if (!ins) { toast('Elegí a quién corresponde', true); return; }
+  api('acesAsignar', S.acesFecha, r.archivo, ins).then(function () { r.insId = ins; r.como = 'elección manual'; toast('Certificado asignado'); verAces(S.acesFecha); }).catch(fallo);
+}
+function enviarCertificados() {
+  var n = S.datos.aces.filas.filter(function (x) { return x.estado === 'Certificado ACES' && x.archivo; }).length;
+  if (!confirm('¿Mandar ' + n + ' certificado(s) por mail? Cada persona recibe la plantilla «Certificado» con su PDF adjunto.')) return;
+  toast('Enviando certificados…');
+  api('acesEnviar', S.acesFecha).then(function (r) {
+    abrirModal('<h3>' + (r.errores.length ? 'Envío con problemas' : '¡Certificados enviados!') + '</h3><p>Se enviaron <b>' + r.enviados + '</b>.</p>' +
+      (r.sinMail.length ? '<p style="color:var(--rojo)">Sin mail cargado (no se les mandó): ' + esc(r.sinMail.join('; ')) + '.</p>' : '') +
+      (r.errores.length ? '<div class="card" style="font-size:13px">' + r.errores.map(function (x) { return '<b>' + esc(x.nombre) + ':</b> ' + esc(x.error); }).join('<br>') + '</div>' : '') +
+      '<div class="modal-pie"><button class="btn rojo" onclick="cerrarModal()">Listo</button></div>');
+    verAces(S.acesFecha);
+  }).catch(fallo);
+}
+function emitidosPorAces() {
+  if (!confirm('¿ACES ya les mandó el certificado directamente a los alumnos? Los que están «Cargado» pasan a «Emitido por ACES» y no se les manda nada.')) return;
+  api('acesMarcarTodos', S.acesFecha, 'Certificado emitido por ACES').then(function (n) { toast(n + ' marcados como emitidos por ACES'); verAces(S.acesFecha); }).catch(fallo);
 }
 
 // ================= MAILS =================
@@ -787,9 +946,9 @@ function verRegistro() {
 }
 function editorMail(clave) {
   var p = S.datos.mails.plantillas.find(function (x) { return x.clave === clave; });
-  var bloqueada = { certificado: 'Etapa 3', presupuesto: 'Etapa 4' }[clave];
+  var bloqueada = { certificado: 'Se manda desde la pantalla ACES, con el PDF de cada persona adjunto.', presupuesto: 'Se empieza a usar en la Etapa 4, porque necesita el presupuesto en PDF.' }[clave];
   $('editorMail').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">' + esc(p.nombre) + '</h2><div class="acciones"><button class="btn" onclick="restaurarPlantilla(\'' + clave + '\')">Volver al original</button><button class="btn" onclick="probarPlantilla(\'' + clave + '\')">Mandarme una prueba</button><button class="btn rojo" id="mBtn" onclick="guardarPlantilla(\'' + clave + '\')">Guardar</button></div></div>' +
-    (bloqueada ? '<p class="barra-sel" style="margin:10px 0 0">Esta plantilla ya se puede editar. Se empieza a usar en la ' + bloqueada + ', porque necesita un PDF.</p>' : '') +
+    (bloqueada ? '<p class="barra-sel" style="margin:10px 0 0">' + bloqueada + '</p>' : '') +
     '<label>Asunto</label><input type="text" id="mAsunto" value="' + esc(p.asunto) + '">' +
     '<label>Mensaje</label><textarea id="mMensaje" style="min-height:280px">' + esc(p.mensaje) + '</textarea>' +
     '<div style="font-size:12px;color:var(--gris);margin-top:8px">Datos disponibles (tocá uno para agregarlo donde está el cursor):</div><div class="vars">' +
