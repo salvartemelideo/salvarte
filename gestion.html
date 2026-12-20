@@ -109,6 +109,12 @@ button.chip{cursor:pointer}
 .linkbox{display:flex;gap:8px;align-items:center}
 .linkbox input{font-family:ui-monospace,monospace;font-size:12px;background:#FAF8F6}
 .pie{color:var(--gris2);font-size:11.5px;margin-top:18px}
+.tels{display:flex;gap:6px;margin-top:6px;max-width:420px}
+.tels div{flex:1;border-radius:8px;padding:7px 9px;color:#fff;background:#2E2926;font-size:11px;line-height:1.3}
+.tels div.r{background:#B42318}
+.tels b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.nota-roja{background:#FEF3F2;border:1px solid #FECDCA;color:#912018;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.nota-verde{background:#ECFDF3;border:1px solid #ABEFC6;color:#067647;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin-bottom:14px;overflow-x:auto}
 .tabs a{padding:9px 14px;cursor:pointer;font-weight:600;color:var(--gris);border-bottom:2px solid transparent;white-space:nowrap}
 .tabs a.on{color:var(--rojo);border-bottom-color:var(--rojo)}
@@ -200,7 +206,7 @@ iframe.visor{width:100%;height:70vh;border:1px solid var(--borde);border-radius:
   #vApp{display:block}
   main{padding:14px 12px 60px}
   .stats{grid-template-columns:1fr 1fr}
-  .cols,.grid2,.grid3{grid-template-columns:1fr}
+  .cols,.grid2,.grid3{grid-template-columns:1fr !important}
   .cab h1{font-size:19px}
 }
 @media (max-width:700px){
@@ -548,7 +554,7 @@ function verCursos(extra) {
 
 function formFecha(f) {
   var d = S.datos.cursos, e = f || {};
-  setTimeout(function () { S.finManual = !!e.hFin; actualizarDiaTxt(); if (!S.finManual) autoFin(); }, 0);
+  setTimeout(function () { S.finManual = !!e.hFin; actualizarDiaTxt(); if (!S.finManual) autoFin(); telsFecha(); }, 0);
   var certCurso = function () { var c = d.cursos.find(function (x) { return x.id === (e.cursoId || (d.cursos[0] || {}).id); }); return c ? c.certificado : 'ACES'; };
   return '<h2>' + (f ? 'Editar fecha · ' + esc(f.curso) : 'Nueva fecha de curso') + '</h2>' +
     '<div class="grid3"><div><label>Curso</label><select id="fCurso" onchange="autoFin(true);etiquetaCert()">' + d.cursos.filter(function (c) { return c.activo || c.id === e.cursoId; }).map(function (c) { return '<option value="' + c.id + '"' + (c.id === e.cursoId ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select><div class="ayuda" id="fDurTxt"></div></div>' +
@@ -556,13 +562,16 @@ function formFecha(f) {
     '<div class="grid2" style="gap:0 8px"><div><label>Desde (24 h)</label><input type="text" id="fIni" inputmode="numeric" maxlength="5" placeholder="hh:mm" value="' + esc(e.hIni || '09:00') + '" oninput="mascaraHora(this);autoFin()" onblur="completarHora(this);autoFin()"></div><div><label>Hasta (24 h)</label><input type="text" id="fFin" inputmode="numeric" maxlength="5" placeholder="hh:mm" value="' + esc(e.hFin || '') + '" oninput="mascaraHora(this);S.finManual=true" onblur="completarHora(this)"></div></div></div>' +
     '<div class="grid3"><div><label>Modalidad</label><select id="fMod">' + ['Presencial', 'Virtual', 'Mixta'].map(function (m) { return '<option' + (m === e.modalidad ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
     '<div><label>Lugar / dirección</label><input type="text" id="fLugar" value="' + esc(e.lugar || '') + '" placeholder="Ej.: Club de barrio, sala 2"></div>' +
-    '<div><label>Institución que contrata</label><input type="text" id="fInst" list="dlInst" value="' + esc(e.institucion || '') + '" placeholder="Opcional"><datalist id="dlInst">' + d.instituciones.map(function (i) { return '<option value="' + esc(i) + '">'; }).join('') + '</datalist></div></div>' +
+    '<div><label>Institución que contrata</label><input type="text" id="fInst" list="dlInst" onchange="instAFecha()" value="' + esc(e.institucion || '') + '" placeholder="Opcional"><datalist id="dlInst">' + d.instituciones.map(function (i) { return '<option value="' + esc(i) + '">'; }).join('') + '</datalist></div></div>' +
     '<div class="grid3"><div><label>Cupo</label><input type="number" id="fCupo" min="1" value="' + esc(e.cupo || 20) + '"></div>' +
     '<div><label>Instructor</label><select id="fInstr">' + d.instructores.map(function (u) { return '<option value="' + esc(u.usuario) + '"' + ((e.instructor || S.usuario) === u.usuario ? ' selected' : '') + '>' + esc(u.nombre) + '</option>'; }).join('') + '</select></div>' +
     '<div><label>Estado</label><select id="fEstado">' + d.estados.map(function (s) { return '<option' + (s === (e.estadoGuardado || 'Abierto') ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
     '<div class="grid3"><div><label>Certificado de esta fecha</label><select id="fCert"><option value="" id="fCertCurso">Como el curso (' + esc(certCurso()) + ')</option><option value="ACES"' + (e.certificadoFecha === 'ACES' ? ' selected' : '') + '>ACES (oficial)</option><option value="Salvarte"' + (e.certificadoFecha === 'Salvarte' ? ' selected' : '') + '>Salvarte (curso propio)</option></select></div>' +
     '<div><label>Código del curso en ACES</label><input type="text" id="fAces" value="' + esc(e.codigoACES || '') + '" placeholder="Opcional"></div>' +
     '<div><label>Link del curso en ACES</label><input type="text" id="fLinkAces" value="' + esc(e.linkAces || '') + '" placeholder="https://point.acesint.org/…"></div></div>' +
+    '<div class="grid3"><div><label>Localidad (teléfonos de la guía)</label><select id="fLoc" onchange="telsFecha()"><option value="">— Elegí la localidad —</option>' + (d.localidades || []).map(function (l) { return '<option' + (l.nombre === e.localidad ? ' selected' : '') + '>' + esc(l.nombre) + '</option>'; }).join('') + '</select><div class="ayuda">¿No está? Agregala en Configuración › Localidades.</div></div>' +
+    '<div><label>Teléfono interno de emergencias</label><input type="text" id="fTelInt" value="' + esc(e.telInterno || '') + '" placeholder="Opcional · ej.: Int. 200" oninput="telsFecha()"></div>' +
+    '<div><label>Así salen en la guía</label><div id="fTels"></div></div></div>' +
     '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro);margin-top:12px"><input type="checkbox" id="fPub"' + (e.publica === false ? '' : ' checked') + '> Mostrar en el formulario público</label>' +
     '<label>Notas internas</label><input type="text" id="fNotas" value="' + esc(e.notas || '') + '">' +
     '<div class="err" id="fErr"></div>' +
@@ -623,7 +632,7 @@ function guardarFecha(id) {
   if (!dia) { $('fErr').textContent = 'Escribí el día así: 20122026 o 20/12/2026.'; $('fDia').focus(); return; }
   if (!horaValida($('fIni').value)) { $('fErr').textContent = 'Escribí la hora de inicio en formato 24 h (ej.: 11:00).'; $('fIni').focus(); return; }
   if ($('fFin').value && !horaValida($('fFin').value)) { $('fErr').textContent = 'Revisá la hora de fin (formato 24 h).'; $('fFin').focus(); return; }
-  var datos = { id: id || '', cursoId: $('fCurso').value, dia: dia, hIni: $('fIni').value, hFin: $('fFin').value, modalidad: $('fMod').value, lugar: $('fLugar').value, institucion: $('fInst').value, cupo: $('fCupo').value, instructor: $('fInstr').value, estado: $('fEstado').value, publica: $('fPub').checked, notas: $('fNotas').value, codigoACES: $('fAces').value, certificado: $('fCert').value, linkAces: $('fLinkAces').value };
+  var datos = { id: id || '', cursoId: $('fCurso').value, dia: dia, hIni: $('fIni').value, hFin: $('fFin').value, modalidad: $('fMod').value, lugar: $('fLugar').value, institucion: $('fInst').value, cupo: $('fCupo').value, instructor: $('fInstr').value, estado: $('fEstado').value, publica: $('fPub').checked, notas: $('fNotas').value, codigoACES: $('fAces').value, certificado: $('fCert').value, linkAces: $('fLinkAces').value, localidad: $('fLoc').value, telInterno: $('fTelInt').value };
   ocupado($('fBtn'), true);
   api('fechaGuardar', datos).then(function (nid) {
     toast(id ? 'Fecha actualizada' : 'Fecha creada');
@@ -631,6 +640,24 @@ function guardarFecha(id) {
     verCursos();
     if (!id) setTimeout(function () { modalLink(nid); }, 400);
   }).catch(function (e) { ocupado($('fBtn'), false); $('fErr').textContent = e.message; });
+}
+function telsHtml(l, interno) {
+  if (!l) return '<div class="ayuda">Sin localidad: la guía no se puede armar.</div>';
+  if (!l.medNum) return '<div class="ayuda" style="color:var(--rojo)">A ' + esc(l.nombre) + ' le faltan los números.</div>';
+  return '<div class="tels"><div class="r"><b>' + esc(l.medNum) + '</b>' + esc(l.medTexto) + '</div>' + (l.segNum ? '<div><b>' + esc(l.segNum) + '</b>' + esc(l.segTexto) + '</div>' : '') + '<div><b' + (interno ? '' : ' style="opacity:.5"') + '>' + esc(interno || '____') + '</b>De tu empresa</div></div>' +
+    (l.revisado ? '' : '<div class="ayuda" style="color:var(--rojo)">Números sin revisar: la guía no sale hasta que los revises.</div>');
+}
+function telsFecha() {
+  if (!$('fTels')) return;
+  var l = (S.datos.cursos.localidades || []).find(function (x) { return x.nombre === $('fLoc').value; });
+  $('fTels').innerHTML = telsHtml(l, $('fTelInt').value.trim());
+}
+function instAFecha() {
+  var x = (S.datos.cursos.instDatos || []).find(function (i) { return i.nombre.toLowerCase() === $('fInst').value.trim().toLowerCase(); });
+  if (!x) return;
+  if (x.localidad && !$('fLoc').value) { var l = (S.datos.cursos.localidades || []).find(function (y) { return y.nombre.toLowerCase() === x.localidad.toLowerCase(); }); if (l) $('fLoc').value = l.nombre; }
+  if (x.telInterno && !$('fTelInt').value) $('fTelInt').value = x.telInterno;
+  telsFecha();
 }
 function editarFecha(i) { var f = S.datos.cursos.fechas[i]; $('cardFecha').innerHTML = formFecha(f); $('cardFecha').scrollIntoView({ behavior: 'smooth' }); }
 function cancelarEdicionFecha() { $('cardFecha').innerHTML = formFecha(null); }
@@ -668,13 +695,13 @@ function modalCurso(i) {
     '<div class="grid2"><div><label>Duración (horas)</label><input type="number" id="kDur" min="0" step="0.5" value="' + esc(c.duracion != null ? c.duracion : '') + '"></div><div><label>Precio por persona ($)</label><input type="number" id="kPre" min="0" value="' + esc(c.precio != null ? c.precio : '') + '"></div></div>' +
     '<div class="grid2"><div><label>Material</label><input type="text" id="kMat" value="' + esc(c.material || '') + '"></div><div><label>Link del material (Drive)</label><input type="text" id="kLink" value="' + esc(c.linkMaterial || '') + '" placeholder="https://drive.google.com/…"></div></div>' +
     '<div class="grid2"><div><label>Certificado que se entrega</label><select id="kCert"><option value="ACES"' + (c.certificado === 'ACES' ? ' selected' : '') + '>ACES (oficial)</option><option' + (c.certificado === 'Salvarte' ? ' selected' : '') + ' value="Salvarte">Salvarte (curso propio)</option></select><div class="ayuda">Se puede cambiar en cada fecha.</div></div><div><label>Categoría (color en la agenda)</label><select id="kCat">' + ['Emergencias y RCP', 'Prevención', 'Escuelas'].map(function (x) { return '<option' + (x === c.categoria ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div></div>' +
-    '<label>Nombre de la certificación en ACES</label><input type="text" id="kAces" value="' + esc(c.certACES || '') + '">' +
+    '<div class="grid2"><div><label>Nombre de la certificación en ACES</label><input type="text" id="kAces" value="' + esc(c.certACES || '') + '"></div><div><label>Guía del participante</label><select id="kGuia"><option value="">Sin guía</option>' + ((S.datos.cursos && S.datos.cursos.guias) || []).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.guia ? ' selected' : '') + '>' + esc(x.nombre) + '</option>'; }).join('') + '</select><div class="ayuda">Se manda sola con la confirmación (Configuración › Guías).</div></div></div>' +
     '<label>Contenido (temas del curso)</label><textarea id="kCont" style="min-height:70px">' + esc(c.contenido || '') + '</textarea>' +
     '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro)"><input type="checkbox" id="kAct"' + (c.activo ? ' checked' : '') + '> Curso activo</label>' +
     '<div class="err" id="kErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="kBtn" onclick="guardarCurso(\'' + (c.id || '') + '\')">Guardar</button></div>');
 }
 function guardarCurso(id) {
-  var d = { id: id, nombre: $('kNom').value, corto: $('kCorto').value, publico: $('kPub').value, duracion: $('kDur').value, precio: $('kPre').value, material: $('kMat').value, linkMaterial: $('kLink').value, certificado: $('kCert').value, categoria: $('kCat').value, certACES: $('kAces').value, contenido: $('kCont').value, activo: $('kAct').checked };
+  var d = { id: id, nombre: $('kNom').value, corto: $('kCorto').value, publico: $('kPub').value, duracion: $('kDur').value, precio: $('kPre').value, material: $('kMat').value, linkMaterial: $('kLink').value, certificado: $('kCert').value, categoria: $('kCat').value, certACES: $('kAces').value, contenido: $('kCont').value, activo: $('kAct').checked, guia: $('kGuia').value };
   ocupado($('kBtn'), true);
   api('cursoGuardar', d).then(function () { cerrarModal(); toast('Curso guardado'); verCursos(); }).catch(function (e) { ocupado($('kBtn'), false); $('kErr').textContent = e.message; });
 }
@@ -784,6 +811,7 @@ function ciclar(id, campo) {
   api('inscripcionCambiar', id, campo, nuevo).then(function (cambios) {
     if (cambios['Estado ACES'] !== undefined) x.estadoACES = cambios['Estado ACES'];
     if (cambios['Evaluación'] !== undefined) x.evaluacion = cambios['Evaluación'];
+    if (cambios.guia) toast('Se le mandó la guía del curso');
     redibujarInscriptos();
   }).catch(function (e) { x[CAMPO[campo]] = previo; redibujarInscriptos(); fallo(e); });
 }
@@ -1123,10 +1151,13 @@ function verDocumentos(extra) {
   var tab = (extra && extra.tab) || (typeof extra === 'string' && extra ? 'certificados' : (S.docTab || 'asistencia'));
   S.docTab = tab;
   var cab = '<div class="cab"><div><h1>Documentos</h1><div class="bajada">PDF listos para imprimir o mandar, con tu firma. Quedan guardados en tu Drive.</div></div></div>' +
-    '<div class="tabs">' + [['asistencia', 'Lista de asistencia'], ['presupuesto', 'Presupuesto'], ['certificados', 'Certificados Salvarte'], ['folleto', 'Folleto con QR']].map(function (t) {
+    '<div class="tabs">' + [['asistencia', 'Lista de asistencia'], ['guias', 'Guías'], ['presupuesto', 'Presupuesto'], ['certificados', 'Certificados Salvarte'], ['folleto', 'Folleto con QR']].map(function (t) {
       return '<a class="' + (t[0] === tab ? 'on' : '') + '" onclick="ir(\'documentos\',{tab:\'' + t[0] + '\'})">' + t[1] + '</a>';
     }).join('') + '</div>';
-  if (tab === 'asistencia') {
+  if (tab === 'guias') {
+    var gfid = (extra && extra.fechaId) || S.guiaFecha || '';
+    api('guiasFecha', gfid).then(function (d) { S.datos.guiasF = d; S.guiaFecha = d.fecha ? d.fecha.id : ''; pintarGuias(cab); }).catch(fallo);
+  } else if (tab === 'asistencia') {
     api('cursosListar').then(function (d) {
       var fs = d.fechas.filter(function (f) { return f.estado !== 'Cancelado'; });
       $('main').innerHTML = cab + '<div class="card" style="max-width:640px"><h2>Lista de asistencia para firmar</h2><p style="margin:0 0 6px;font-size:13px;color:var(--gris)">Una hoja con los inscriptos confirmados (apellido, nombre y DNI), una columna para que firmen y renglones libres para quien se suma en el momento. Abajo va tu firma.</p>' +
@@ -1267,6 +1298,35 @@ function hrefMarcador() { return 'javascript:' + encodeURIComponent(MARCADOR_ACE
 
 // ---- Vista previa de PDF
 function b64aUrl(b64) { var bin = atob(b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([arr], { type: 'application/pdf' })); }
+function pintarGuias(cab) {
+  var d = S.datos.guiasF;
+  var h = cab + '<div class="selfecha" style="margin-bottom:12px"><select onchange="ir(\'documentos\',{tab:\'guias\',fechaId:this.value})">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (d.fecha && o.id === d.fecha.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
+  if (!d.fecha) { $('main').innerHTML = h + '<div class="card"><p class="vacio">Todavía no hay fechas.</p></div>'; return; }
+  h += '<div class="cols" style="grid-template-columns:1fr 1.4fr"><div class="card"><h2>Guía de esta fecha</h2>';
+  if (!d.guia) h += '<div class="nota-roja">Este curso no tiene guía asignada. Asignala en Cursos (editar curso) o en Configuración › Guías.</div>';
+  else {
+    h += '<p style="margin:0 0 6px;font-size:13.5px"><b>' + esc(d.guia) + '</b></p>';
+    h += d.problema ? '<div class="nota-roja">' + esc(d.problema) + '</div>' : '<div style="font-size:12.5px;color:var(--gris)">Teléfonos de ' + esc(d.telefonos.localidad) + ':</div>' + telsHtml({ nombre: d.telefonos.localidad, medNum: d.telefonos.med, medTexto: d.telefonos.medTexto, segNum: d.telefonos.gen, segTexto: d.telefonos.genTexto, revisado: true }, d.telefonos.emp);
+    h += '<p class="pie" style="margin-top:10px">' + (d.auto ? 'Se manda sola con el mail de confirmación. Si no salió ahí, se manda cuando registrás el pago.' : 'El envío automático está apagado (Configuración › «Guía: adjuntar al confirmar o pagar»).') + '</p>';
+    if (!d.problema) h += '<div class="acciones" style="margin-top:10px"><button class="btn" onclick="verGuia(\'\',this)">Guía sin nombre (para imprimir)</button></div>';
+  }
+  h += '</div><div class="card scroll" style="padding:0">';
+  var faltan = d.filas.filter(function (x) { return !x.enviada && x.mail; });
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 6px"><h2 style="margin:0">Inscriptos confirmados (' + d.filas.length + ')</h2>' + (d.guia && !d.problema && faltan.length ? '<button class="btn rojo chico" onclick="enviarGuias(null,this)">Enviar a los que faltan (' + faltan.length + ')</button>' : '') + '</div>';
+  h += d.filas.length ? '<table class="tabla"><tr><th>Participante</th><th>Pago</th><th>Guía</th><th></th></tr>' + d.filas.map(function (x) {
+    return '<tr><td><b>' + esc(x.nombre) + '</b><div style="font-size:11.5px;color:var(--gris)">' + esc(x.mail || 'sin mail') + '</div></td><td>' + chipPago(x.pago) + '</td><td>' + (x.enviada ? '<span class="chip c-verde">enviada</span>' : '<span class="chip c-gris">no enviada</span>') + '</td><td style="text-align:right;white-space:nowrap">' +
+      (d.guia && !d.problema ? '<button class="btn chico" onclick="verGuia(\'' + x.id + '\',this)">Ver</button>' + (x.mail ? ' <button class="btn chico" onclick="enviarGuias([\'' + x.id + '\'],this)">' + (x.enviada ? 'Reenviar' : 'Enviar') + '</button>' : '') : '') + '</td></tr>';
+  }).join('') + '</table>' : '<p class="vacio">No hay inscriptos confirmados en esta fecha.</p>';
+  $('main').innerHTML = h + '</div></div>';
+}
+function verGuia(insId, btn) { ocupado(btn, true, 'Armando…'); api('guiaVer', S.guiaFecha, insId).then(function (r) { ocupado(btn, false); verPdf(r.nombre, r.base64); }).catch(function (e) { ocupado(btn, false); fallo(e); }); }
+function enviarGuias(ids, btn) {
+  ocupado(btn, true, 'Enviando…');
+  api('guiaEnviar', S.guiaFecha, ids).then(function (r) {
+    toast(r.enviados + ' guía(s) enviada(s)' + (r.sinMail ? ' · ' + r.sinMail + ' sin mail' : '') + (r.errores.length ? ' · ' + r.errores.length + ' con error' : ''), !!r.errores.length);
+    ir('documentos', { tab: 'guias', fechaId: S.guiaFecha });
+  }).catch(function (e) { ocupado(btn, false); fallo(e); });
+}
 function verPdf(nombre, b64, extra) {
   if (S.pdfActual && S.pdfActual.url) URL.revokeObjectURL(S.pdfActual.url);
   var url = b64aUrl(b64);
@@ -1281,6 +1341,7 @@ function verFolleto(fid) {
 
 // ================= INSTITUCIONES =================
 function verInstituciones() {
+  if (!S.datos.locs) api('localidadesListar').then(function (l) { S.datos.locs = l; }).catch(function () { });
   cargar('instituciones', function () { return api('institucionesListar'); }, function (lista) {
     S.datos.inst = lista;
     var h = '<div class="cab"><div><h1>Instituciones</h1><div class="bajada">Escuelas, empresas y clubes: contacto, sus fechas, link de grupo y presupuestos.</div></div><div class="acciones"><button class="btn rojo" onclick="modalInstitucion()">+ Nueva institución</button></div></div>';
@@ -1295,7 +1356,7 @@ function modalInstitucion(i) {
   var h = '<h3>' + (i != null ? esc(x.nombre) : 'Nueva institución') + '</h3>' +
     '<div class="grid2"><div><label>Nombre *</label><input type="text" id="inNom" value="' + esc(x.nombre || '') + '"></div><div><label>Tipo</label><input type="text" id="inTipo" list="dlTipo" value="' + esc(x.tipo || '') + '"><datalist id="dlTipo"><option value="Escuela primaria"><option value="Escuela secundaria"><option value="Empresa"><option value="Club"><option value="Municipio"><option value="Otra"></datalist></div></div>' +
     '<div class="grid2"><div><label>Contacto</label><input type="text" id="inCont" value="' + esc(x.contacto || '') + '"></div><div><label>Mail</label><input type="email" id="inMail" value="' + esc(x.mail || '') + '"></div></div>' +
-    '<div class="grid2"><div><label>Teléfono</label><input type="text" id="inTel" inputmode="tel" value="' + esc(x.telefono || '') + '"></div><div><label>Localidad</label><input type="text" id="inLoc" value="' + esc(x.localidad || '') + '"></div></div>' +
+    '<div class="grid3"><div><label>Teléfono</label><input type="text" id="inTel" inputmode="tel" value="' + esc(x.telefono || '') + '"></div><div><label>Localidad</label><input type="text" id="inLoc" list="dlLocs" value="' + esc(x.localidad || '') + '"><datalist id="dlLocs">' + (S.datos.locs || []).map(function (l) { return '<option value="' + esc(l.nombre) + '">'; }).join('') + '</datalist></div><div><label>Teléfono interno de emergencias</label><input type="text" id="inTelInt" value="' + esc(x.telInterno || '') + '" placeholder="Ej.: Int. 200"></div></div>' +
     '<label>Notas</label><input type="text" id="inNotas" value="' + esc(x.notas || '') + '">';
   if (i != null) {
     h += '<h3 style="margin-top:16px;font-size:14px">Fechas</h3>' + (x.fechas.length ? x.fechas.map(function (f) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #F0EBE7;font-size:13px"><span>' + esc(f.texto) + ' · ' + f.ocupados + '/' + f.cupo + '</span><span style="white-space:nowrap">' + (f.linkGrupo && !f.pasada ? '<button class="btn chico" onclick="copiar(\'' + f.linkGrupo + '\')">Copiar link de grupo</button> ' : '') + '<button class="btn chico" onclick="cerrarModal();ir(\'inscriptos\',\'' + f.id + '\')">Inscriptos</button></span></div>'; }).join('') : '<p class="pie">Sin fechas todavía.</p>') +
@@ -1305,7 +1366,7 @@ function modalInstitucion(i) {
   abrirModal(h);
 }
 function guardarInstitucion(id) {
-  var d = { id: id, nombre: $('inNom').value, tipo: $('inTipo').value, contacto: $('inCont').value, mail: $('inMail').value, telefono: $('inTel').value, localidad: $('inLoc').value, notas: $('inNotas').value };
+  var d = { id: id, nombre: $('inNom').value, tipo: $('inTipo').value, contacto: $('inCont').value, mail: $('inMail').value, telefono: $('inTel').value, localidad: $('inLoc').value, notas: $('inNotas').value, telInterno: $('inTelInt').value };
   ocupado($('inBtn'), true);
   api('institucionGuardar', d).then(function () { cerrarModal(); toast('Institución guardada'); delete CACHE.instituciones; verInstituciones(); }).catch(function (e) { ocupado($('inBtn'), false); $('inErr').textContent = e.message; });
 }
@@ -1340,7 +1401,7 @@ function modalPago(id) {
 function guardarPago(id) {
   ocupado($('pgBtn'), true);
   api('pagoRegistrar', id, { monto: $('pgMonto').value, medio: $('pgMedio').value, fecha: $('pgFecha').value, comprobante: $('pgComp').value }).then(function (r) {
-    cerrarModal(); toast('Pago registrado · ' + r.pago); delete CACHE.pagos; Object.keys(CACHE).forEach(function (k) { if (k.indexOf('insc:') === 0) delete CACHE[k]; }); verPagos();
+    cerrarModal(); toast('Pago registrado · ' + r.pago + (r.guia ? ' · se mandó la guía' : '')); delete CACHE.pagos; Object.keys(CACHE).forEach(function (k) { if (k.indexOf('insc:') === 0) delete CACHE[k]; }); verPagos();
   }).catch(function (e) { ocupado($('pgBtn'), false); $('pgErr').textContent = e.message; });
 }
 
@@ -1499,15 +1560,16 @@ function verConfig() {
   var h = '<div class="cab"><div><h1>Configuración</h1><div class="bajada">' + esc(S.version) + '</div></div></div>';
   var miClave = '<div class="card"><h2>Mi clave</h2><div class="grid3"><div><label>Clave actual</label><input type="password" id="xA"></div><div><label>Clave nueva</label><input type="password" id="xN"></div><div><label>Repetir</label><input type="password" id="xN2"></div></div><div class="err" id="xErr"></div><div style="text-align:right"><button class="btn" id="xBtn" onclick="cambiarMiClave()">Cambiar clave</button></div></div>';
   if (S.rol !== 'Administrador') { $('main').innerHTML = h + miClave; return; }
-  Promise.all([api('configLeer'), api('usuariosListar')]).then(function (r) {
+  Promise.all([api('configLeer'), api('usuariosListar'), api('localidadesListar'), api('guiasListar'), api('cursosListar')]).then(function (r) {
     var c = r[0], us = r[1];
-    S.datos.usuarios = us;
+    S.datos.usuarios = us; S.datos.locs = r[2]; S.datos.guias = r[3]; S.datos.cursos = r[4]; CACHE.cursos = r[4];
     var g = linkForm('', 'link');
     h += '<div class="card"><h2>Links del sistema</h2>' +
       (g ? '<label>Formulario público de inscripción (todos los cursos)</label><div class="linkbox"><input type="text" readonly value="' + esc(g) + '"><button class="btn" onclick="copiar(\'' + g + '\')">Copiar</button></div>' : '') +
       (c.urlSistema ? '<label>Este sistema privado</label><div class="linkbox"><input type="text" readonly value="' + esc(c.urlSistema) + '"><button class="btn" onclick="copiar(\'' + c.urlSistema + '\')">Copiar</button></div>' : '') +
       (c.url ? '<label>Motor en Google (va en config.js)</label><div class="linkbox"><input type="text" readonly value="' + esc(c.url) + '"><button class="btn" onclick="copiar(\'' + c.url + '\')">Copiar</button></div>' : '') +
       (c.cuota != null ? '<p class="pie">Mails disponibles hoy en tu Gmail: ' + c.cuota + '</p>' : '') + '</div>';
+    h += cardLocalidades() + cardGuias();
     h += '<div class="card"><h2>Tus datos</h2>' + c.filas.map(function (f, i) {
       var ro = f.clave === 'Carpeta de Drive (ID)' || f.clave === 'Firma (archivo)';
       var largo = f.clave === 'Datos de pago';
@@ -1529,6 +1591,87 @@ function verConfig() {
     api('firmaVer').then(function (f) { mostrarFirma(f, f ? 'Esta es la firma que se usa hoy.' : 'Todavía no subiste tu firma.'); }).catch(function () { });
   }).catch(fallo);
 }
+function cardLocalidades() {
+  var L = S.datos.locs;
+  return '<div class="card" id="cardLocs"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Localidades y teléfonos de emergencia</h2><button class="btn rojo chico" onclick="modalLocalidad()">+ Agregar localidad</button></div>' +
+    '<p style="margin:0 0 10px;font-size:13px;color:var(--gris)">Cada guía lleva los teléfonos del lugar donde se da el curso. Una localidad «sin revisar» no se usa hasta que confirmes sus números.</p>' +
+    (L.length ? '<div class="scroll"><table class="tabla"><tr><th>Localidad y teléfonos</th><th>Estado</th><th></th></tr>' + L.map(function (l, i) {
+      var est = !l.medNum ? '<span class="chip c-rojo">faltan números</span>' : !l.revisado ? '<span class="chip c-rojo">sin revisar</span>' : l.vencida ? '<span class="chip c-amarillo">revisar (más de un año)</span>' : '<span class="chip c-verde">revisada ' + esc(l.revisado) + '</span>';
+      return '<tr' + (l.activa ? '' : ' style="opacity:.5"') + '><td><b>' + esc(l.nombre) + '</b><div style="font-size:12.5px;color:var(--gris);margin-top:2px">' + (l.medNum ? '<b style="color:var(--negro)">' + esc(l.medNum) + '</b> ' + esc(l.medTexto) : 'sin números') + (l.segNum ? ' · <b style="color:var(--negro)">' + esc(l.segNum) + '</b> ' + esc(l.segTexto) : '') + '</div></td><td>' + est + '</td><td style="text-align:right;white-space:nowrap"><button class="btn chico" onclick="modalLocalidad(' + i + ')">' + (l.revisado || !l.medNum ? 'Editar' : 'Revisar') + '</button>' + (S.datos.guias.length && l.medNum ? ' <button class="btn chico" onclick="muestraGuia(\'\',\'' + l.id + '\',this)">Ver guía</button>' : '') + '</td></tr>';
+    }).join('') + '</table></div>' : '<p class="vacio">Todavía no hay localidades.</p>') + '</div>';
+}
+function modalLocalidad(i) {
+  var l = i != null ? S.datos.locs[i] : { activa: true, medTexto: 'Emergencias médicas' };
+  abrirModal('<h3>' + (i != null ? esc(l.nombre) : 'Nueva localidad') + '</h3>' +
+    '<label>Localidad</label><input type="text" id="locNom" value="' + esc(l.nombre || '') + '" placeholder="Ej.: Plottier, Neuquén">' +
+    '<div class="grid2"><div><label>Emergencias médicas · número</label><input type="text" id="locMed" inputmode="tel" value="' + esc(l.medNum || '') + '" oninput="telsLoc()"></div><div><label>Cómo se muestra</label><input type="text" id="locMedT" value="' + esc(l.medTexto || '') + '" oninput="telsLoc()"></div></div>' +
+    '<div class="grid2"><div><label>Segundo número (opcional)</label><input type="text" id="locSeg" inputmode="tel" value="' + esc(l.segNum || '') + '" oninput="telsLoc()" placeholder="Ej.: 101"></div><div><label>Cómo se muestra</label><input type="text" id="locSegT" value="' + esc(l.segTexto || '') + '" oninput="telsLoc()" placeholder="Ej.: Policía"></div></div>' +
+    '<label>Así se va a ver en la guía</label><div id="locTels"></div>' +
+    '<label>Notas (de dónde salieron los números)</label><textarea id="locNotas" style="min-height:54px">' + esc(l.notas || '') + '</textarea>' +
+    '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--negro);margin-top:12px"><input type="checkbox" id="locRev"' + (l.revisado ? ' checked' : '') + '> <span><b>Revisé estos números y están bien.</b> Se imprimen en guías que la gente usa en una emergencia.</span></label>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro)"><input type="checkbox" id="locAct"' + (l.activa ? ' checked' : '') + '> Localidad activa</label>' +
+    '<p class="pie" style="margin-top:8px">¿No sabés los números? Guardala sin números y pedile a Claude que busque los teléfonos habilitados; después los revisás acá.</p>' +
+    '<div class="err" id="locErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="locBtn" onclick="guardarLocalidad(\'' + (l.id || '') + '\')">Guardar</button></div>');
+  telsLoc();
+}
+function telsLoc() { $('locTels').innerHTML = telsHtml({ nombre: $('locNom').value, medNum: $('locMed').value.trim(), medTexto: $('locMedT').value.trim() || 'Emergencias médicas', segNum: $('locSeg').value.trim(), segTexto: $('locSegT').value.trim(), revisado: true }, ''); }
+function guardarLocalidad(id) {
+  var d = { id: id, nombre: $('locNom').value, medNum: $('locMed').value, medTexto: $('locMedT').value, segNum: $('locSeg').value, segTexto: $('locSegT').value, notas: $('locNotas').value, revisado: $('locRev').checked, activa: $('locAct').checked };
+  ocupado($('locBtn'), true);
+  api('localidadGuardar', d).then(function () {
+    cerrarModal(); toast('Localidad guardada'); delete CACHE.cursos;
+    api('localidadesListar').then(function (l) { S.datos.locs = l; $('cardLocs').outerHTML = cardLocalidades(); });
+  }).catch(function (e) { ocupado($('locBtn'), false); $('locErr').textContent = e.message; });
+}
+function cardGuias() {
+  var G = S.datos.guias;
+  return '<div class="card" id="cardGuias"><h2>Guías del participante</h2><p style="margin:0 0 10px;font-size:13px;color:var(--gris)">El sistema completa cada guía con el nombre de la persona, la empresa, la fecha y los teléfonos de la localidad, y la manda sola con el mail de confirmación (o al registrar el pago). Las guías quedan en tu Drive, no en GitHub.</p>' +
+    (G.length ? G.map(function (x, i) {
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0EBE7;flex-wrap:wrap"><div><b>' + esc(x.nombre) + '</b><div style="font-size:12px;color:var(--gris)">Subida ' + esc(x.subida) + ' · ' + (x.cursos.length ? 'Para: ' + x.cursos.map(function (c) { return esc(c.nombre); }).join(', ') : '<span style="color:var(--rojo)">sin cursos asignados</span>') + '</div></div>' +
+        '<div style="white-space:nowrap"><button class="btn chico" onclick="muestraGuia(\'' + x.id + '\',\'\',this)">Ver muestra</button> <button class="btn chico" onclick="modalCursosGuia(' + i + ')">Cursos</button> <button class="btn chico" onclick="quitarGuia(' + i + ')">Quitar</button></div></div>';
+    }).join('') : '<p class="vacio" style="padding:8px 0">Todavía no subiste ninguna guía.</p>') +
+    '<div style="margin-top:12px"><label class="btn rojo" style="margin:0;font-size:14px">Subir guía (archivo «… para el sistema.json»)<input type="file" accept=".json,application/json" style="display:none" onchange="leerGuia(this)"></label></div>' +
+    '<p class="pie">El archivo te lo arma Claude a partir de tu guía. Si subís una guía con el mismo nombre, reemplaza a la anterior.</p></div>';
+}
+function listaCursosChecks(marcados) {
+  return S.datos.cursos.cursos.filter(function (c) { return c.activo; }).map(function (c) { return '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--negro);margin:6px 0"><input type="checkbox" class="gCur" value="' + c.id + '"' + (marcados.indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.nombre) + '</label>'; }).join('');
+}
+function leerGuia(input) {
+  var f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  if (f.size > 15 * 1024 * 1024) { toast('Ese archivo es demasiado grande.', true); return; }
+  var rd = new FileReader();
+  rd.onload = function () {
+    var t = String(rd.result || ''), tit = '';
+    try { var p = JSON.parse(t); tit = p.titulo || ''; if (!p.mapa || !p.pdfs) throw 0; } catch (e) { toast('Ese archivo no es una guía para el sistema.', true); return; }
+    S.guiaTexto = t;
+    var marc = S.datos.cursos.cursos.filter(function (c) { return /rcp|primeros|socorr/i.test(c.nombre); }).map(function (c) { return c.id; });
+    abrirModal('<h3>Subir guía</h3><p style="margin:0 0 8px"><b>' + esc(tit) + '</b></p><label>¿Con qué cursos se manda?</label>' + listaCursosChecks(marc) +
+      '<div class="err" id="gErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="gBtn" onclick="subirGuia()">Subir</button></div>');
+  };
+  rd.readAsText(f);
+}
+function cursosMarcados() { return Array.prototype.filter.call(document.querySelectorAll('.gCur'), function (x) { return x.checked; }).map(function (x) { return x.value; }); }
+function subirGuia() {
+  ocupado($('gBtn'), true, 'Subiendo…');
+  api('guiaSubir', S.guiaTexto, cursosMarcados()).then(function (r) {
+    S.guiaTexto = null; cerrarModal(); toast(r.reemplazo ? 'Guía actualizada' : 'Guía subida'); delete CACHE.cursos; verConfig();
+  }).catch(function (e) { ocupado($('gBtn'), false); $('gErr').textContent = e.message; });
+}
+function modalCursosGuia(i) {
+  var x = S.datos.guias[i];
+  abrirModal('<h3>' + esc(x.nombre) + '</h3><label>¿Con qué cursos se manda?</label>' + listaCursosChecks(x.cursos.map(function (c) { return c.id; })) +
+    '<div class="err" id="gErr"></div><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="gBtn" onclick="guardarCursosGuia(\'' + x.id + '\')">Guardar</button></div>');
+}
+function guardarCursosGuia(id) {
+  ocupado($('gBtn'), true);
+  api('guiaCursos', id, cursosMarcados()).then(function () { cerrarModal(); toast('Cursos guardados'); delete CACHE.cursos; verConfig(); }).catch(function (e) { ocupado($('gBtn'), false); $('gErr').textContent = e.message; });
+}
+function quitarGuia(i) {
+  var x = S.datos.guias[i];
+  abrirModal('<h3>¿Quitar «' + esc(x.nombre) + '»?</h3><p>Deja de mandarse con los cursos. El archivo queda en tu Drive.</p><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" id="gBtn" onclick="ocupado(this,true);api(\'guiaQuitar\',\'' + x.id + '\').then(function(){cerrarModal();toast(\'Guía quitada\');verConfig();}).catch(fallo)">Quitar</button></div>');
+}
+function muestraGuia(guiaId, locId, btn) { ocupado(btn, true, 'Armando…'); api('guiaMuestra', guiaId, locId).then(function (r) { ocupado(btn, false); verPdf(r.nombre, r.base64); }).catch(function (e) { ocupado(btn, false); fallo(e); }); }
 function guardarConfig() {
   var v = {}; S.datos.cfg.forEach(function (f, i) { v[f.clave] = $('cfg' + i).value; });
   ocupado($('cfgBtn'), true);
