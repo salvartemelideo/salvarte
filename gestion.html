@@ -137,6 +137,32 @@ input.chk{width:16px;height:16px;accent-color:var(--rojo);cursor:pointer}
 .res-subida{margin-top:10px;font-size:13px}
 .res-subida div{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #F0EBE7;flex-wrap:wrap}
 .res-subida select{width:auto;padding:5px 8px;font-size:12.5px}
+.cerrar-cel{position:sticky;bottom:0;background:var(--fondo);padding:10px 0 4px;border-top:1px solid var(--borde);margin-top:8px}
+.cerrar-cel div{font-size:12.5px;color:var(--gris);margin-bottom:6px;text-align:center}
+.ag-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ag-nav h2{margin:0 8px 0 0;font-size:17px;min-width:150px}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:9px;overflow:hidden;margin-left:auto}
+.seg a{padding:7px 13px;cursor:pointer;font-weight:600;font-size:13px;color:var(--gris);background:#fff}
+.seg a.on{background:var(--rojo);color:#fff}
+.mes{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--borde);border-left:1px solid var(--borde);background:#fff;border-radius:10px;overflow:hidden}
+.mes .dn{font-size:11.5px;font-weight:600;color:var(--gris);padding:7px;border-right:1px solid var(--borde);border-bottom:1px solid var(--borde);background:#FAF8F6}
+.mes .dia{min-height:96px;padding:5px;border-right:1px solid var(--borde);border-bottom:1px solid var(--borde);font-size:12px}
+.mes .dia.fuera{background:#FAF8F6;color:var(--gris2)}
+.mes .dia.hoy .num{background:var(--rojo);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.ev{display:block;border-radius:6px;padding:3px 6px;margin-top:4px;font-size:11px;line-height:1.3;cursor:pointer;border-left:3px solid}
+.ev b{font-weight:700}
+.ev.c-emergencias{background:#FEF3F2;border-color:#B42318;color:#7A1A12}
+.ev.c-prevencion{background:#EEF4FF;border-color:#3538CD;color:#2D31A6}
+.ev.c-escuelas{background:#ECFDF3;border-color:#067647;color:#05603A}
+.ev.cancelado{opacity:.5;text-decoration:line-through}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.semana .col{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:8px;min-height:160px}
+.semana .col h4{margin:0 0 6px;font-size:12.5px;color:var(--gris)}
+.semana .col.hoy h4{color:var(--rojo)}
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--gris);margin-top:10px}
+.leyenda span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+canvas.firma-prev{max-width:100%;height:auto;background:#FFF9F5;border:1px dashed var(--borde);border-radius:10px;display:block;margin:6px 0}
+@media (max-width:860px){.mes .dia{min-height:62px;padding:3px}.ev{font-size:10px;padding:2px 4px}.ev .lug{display:none}.semana{grid-template-columns:1fr}.semana .col{min-height:0}}
 /* Tarjetas para el celular (asistencia) */
 .cards-cel{display:none}
 .persona{background:#fff;border:1px solid var(--borde);border-radius:11px;padding:12px;margin-bottom:8px}
@@ -237,12 +263,12 @@ var LOGO = '<svg class="mono" width="15" height="26" viewBox="40 2 120 204" aria
 var MENU = [
   { id: 'inicio', t: 'Inicio' },
   { id: 'cursos', t: 'Cursos', admin: true },
-  { id: 'agenda', t: 'Agenda', admin: true, pronto: 4, desc: 'Calendario del mes con vistas Mes, Semana y Lista, colores por tipo de curso e inscriptos sobre cupo.' },
+  { id: 'agenda', t: 'Agenda' },
   { id: 'inscriptos', t: 'Inscriptos' },
   { id: 'aces', t: 'ACES', admin: true },
   { id: 'instituciones', t: 'Instituciones', admin: true, pronto: 5, desc: 'Escuelas, empresas y clubes con su contacto, y el link de grupo para anotar a varios.' },
   { id: 'mails', t: 'Mails', admin: true },
-  { id: 'documentos', t: 'Documentos', admin: true, pronto: 4, desc: 'Lista de asistencia para firmar, presupuesto para instituciones y certificado Salvarte con número y QR.' },
+  { id: 'documentos', t: 'Documentos', admin: true },
   { id: 'pagos', t: 'Pagos', admin: true, pronto: 5, desc: 'Registro de montos, medios de pago y comprobantes.' },
   { id: 'config', t: 'Configuración' }
 ];
@@ -266,7 +292,33 @@ function llamar(fn) {
       throw new Error(m);
     });
 }
-function api(fn) { var a = Array.prototype.slice.call(arguments, 1); return llamar.apply(null, [fn, S.token].concat(a)); }
+var LECTURAS = { inicioDatos: 1, inscriptosListar: 1, acesListar: 1, agendaDatos: 1, cursosListar: 1, plantillasListar: 1, envioOpciones: 1, envioDestinatarios: 1, envioPrevia: 1, mailsRegistro: 1, configLeer: 1, usuariosListar: 1, certSalvarteListar: 1, firmaVer: 1, documentoAsistencia: 1, certDescargar: 1 };
+function api(fn) {
+  if (!LECTURAS[fn]) CACHE_T = {}; // algo cambió: lo guardado deja de estar «fresco»
+  var a = Array.prototype.slice.call(arguments, 1); return llamar.apply(null, [fn, S.token].concat(a));
+}
+// Pantallas al instante: muestra lo último que se vio y lo actualiza en segundo plano
+var CACHE = {}, CACHE_T = {};
+function cargar(clave, pedir, pintar) {
+  S.claveActual = clave;
+  var previo = CACHE[clave], t0 = Date.now();
+  if (previo) pintar(previo);
+  if (previo && Date.now() - (CACHE_T[clave] || 0) < 15000) return;
+  pedir().then(function (d) {
+    if (S.toque && S.toque >= t0) return; // tocaste algo mientras llegaba: no se pisa
+    var cambio = !previo || JSON.stringify(previo) !== JSON.stringify(d);
+    CACHE[clave] = d; CACHE_T[clave] = Date.now();
+    if (S.claveActual === clave && cambio) pintar(d);
+  }).catch(function (e) { if (!previo) fallo(e); else if (e && e.message) toast(e.message, true); });
+}
+function descargarB64(nombre, b64, tipo) {
+  var bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  var blob = new Blob([arr], { type: tipo || 'application/pdf' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+}
+function hoyStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function fallo(e) { if (e && e.message) toast(e.message, true); }
 
 function guardarToken(t) { try { if (t) sessionStorage.setItem('salvarte_t', t); else sessionStorage.removeItem('salvarte_t'); } catch (e) { } }
@@ -322,6 +374,7 @@ function entrar(r) {
   $('vApp').classList.remove('hidden');
   $('qNombre').textContent = S.nombre; $('qRol').textContent = S.rol;
   armarMenu();
+  if (r.inicio) { CACHE.inicio = r.inicio; CACHE_T.inicio = Date.now(); }
   ir('inicio');
   if (S.rol === 'Administrador' && location.protocol === 'https:') {
     var u = urlsDeEstaPagina();
@@ -344,7 +397,7 @@ function guardarClaveInicial() {
 
 function cerrarSesion() { var t = S.token; finSesion(''); if (t) llamar('salir', t).catch(function () { }); }
 function finSesion(msg) {
-  S.token = null; guardarToken(null);
+  S.token = null; guardarToken(null); CACHE = {}; CACHE_T = {};
   cerrarModal();
   $('vApp').classList.add('hidden'); $('vClave').classList.add('hidden'); $('vLogin').classList.remove('hidden');
   $('lErr').textContent = msg || '';
@@ -362,9 +415,10 @@ function ir(p, extra) {
   Array.prototype.forEach.call(document.querySelectorAll('nav a'), function (a) { a.classList.toggle('on', a.id === 'nav_' + p); });
   $('main').innerHTML = '<div class="cargando">Cargando…</div>';
   window.scrollTo(0, 0);
+  S.claveActual = p;
   var m = MENU.find(function (x) { return x.id === p; });
   if (m && m.pronto) return pantallaPronto(m);
-  ({ inicio: verInicio, cursos: verCursos, inscriptos: verInscriptos, aces: verAces, mails: verMails, config: verConfig }[p] || verInicio)(extra);
+  ({ inicio: verInicio, cursos: verCursos, agenda: verAgenda, inscriptos: verInscriptos, aces: verAces, documentos: verDocumentos, mails: verMails, config: verConfig }[p] || verInicio)(extra);
 }
 
 function pantallaPronto(m) {
@@ -374,7 +428,7 @@ function pantallaPronto(m) {
 
 // ================= INICIO =================
 function verInicio() {
-  api('inicioDatos').then(function (d) {
+  cargar('inicio', function () { return api('inicioDatos'); }, function (d) {
     S.datos.inicio = d;
     if (d.rol !== 'Administrador') return inicioInstructor(d);
     var h = '<div class="cab"><div><h1>' + saludo() + ', ' + esc(primerNombre()) + '</h1></div><div class="acciones">' +
@@ -399,7 +453,7 @@ function verInicio() {
       (d.cuota != null ? '<p class="pie">Mails disponibles hoy en tu Gmail: ' + d.cuota + '</p>' : '') + '</div>';
     h += '</div></div>';
     $('main').innerHTML = h;
-  }).catch(fallo);
+  });
 }
 function stat(t, n, alerta) { return '<div class="stat' + (alerta ? ' alerta' : '') + '"><div class="t">' + t + '</div><div class="n">' + n + '</div></div>'; }
 function tablaProximos(lista) {
@@ -525,7 +579,8 @@ function guardarCurso(id) {
 
 // ================= INSCRIPTOS =================
 function verInscriptos(fechaId) {
-  api('inscriptosListar', typeof fechaId === 'string' ? fechaId : '').then(function (d) {
+  var fid = typeof fechaId === 'string' ? fechaId : '';
+  cargar('insc:' + fid, function () { return api('inscriptosListar', fid); }, function (d) {
     S.datos.insc = d;
     var esAdmin = d.rol === 'Administrador';
     if (!d.fecha) {
@@ -536,7 +591,10 @@ function verInscriptos(fechaId) {
     if (S.selFecha !== f.id) { S.sel = {}; S.selFecha = f.id; }
     var h = '<div class="selfecha"><select onchange="ir(\'inscriptos\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
     h += '<div class="cab"><div><h1>' + esc(f.curso) + '</h1><div class="bajada">' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.institucion ? f.institucion + ' · ' : '') + (f.lugar || 'lugar a confirmar')) + ' · ' + f.ocupados + ' de ' + f.cupo + ' lugares' + (f.espera ? ' · ' + f.espera + ' en espera' : '') + '</div></div>';
-    if (esAdmin) h += '<div class="acciones"><button class="btn" onclick="modalLink(\'' + f.id + '\')">Link de inscripción</button><button class="btn" onclick="exportarInscriptos()">Exportar</button><button class="btn" onclick="ir(\'mails\',{tab:\'enviar\',fechaId:\'' + f.id + '\'})">Enviar mail</button><button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Inscribir</button></div>';
+    var puedeCerrar = f.estadoGuardado !== 'Cerrado' && f.estadoGuardado !== 'Cancelado' && f.dia <= hoyStr();
+    h += '<div class="acciones">' + (esAdmin ? '<button class="btn" onclick="modalLink(\'' + f.id + '\')">Link de inscripción</button><button class="btn" onclick="exportarInscriptos()">Exportar</button><button class="btn" onclick="ir(\'mails\',{tab:\'enviar\',fechaId:\'' + f.id + '\'})">Enviar mail</button>' : '') +
+      '<button class="btn" id="btnAsis" onclick="bajarAsistencia(\'' + f.id + '\')">Lista de asistencia</button>' + (puedeCerrar ? '<button class="btn" onclick="cerrarCursoUI()">Cerrar curso y aprobar</button>' : (f.estadoGuardado === 'Cerrado' ? '<span class="chip c-gris" style="align-self:center">Curso cerrado</span>' : '')) +
+      (esAdmin ? '<button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Inscribir</button>' : '') + '</div>';
     h += '</div>';
 
     var conf = d.filas.filter(function (x) { return x.estado === 'Confirmada'; });
@@ -560,18 +618,34 @@ function verInscriptos(fechaId) {
       h += '<div class="cards-cel">' + (esAdmin ? '' : '<p style="color:var(--gris);font-size:12.5px;margin:0 0 8px">Tocá «Asistió» y «Evaluación» en cada persona.</p>') + conf.map(function (x) {
         return '<div class="persona"><div class="fila1"><span class="nom">' + esc(x.apellido + ', ' + x.nombre) + '</span>' + (esAdmin ? btnPago(x) : '') + '</div><div class="det">DNI ' + esc(x.dni) + (esAdmin && x.whatsapp ? ' · ' + esc(x.whatsapp) : '') + '</div>' +
           '<div class="botones">' + btnAsistio(x, true) + btnEval(x, true) + (esAdmin ? '<button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button>' : '') + '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + (puedeCerrar ? '<div class="cerrar-cel"><div>' + conf.filter(function (x) { return x.asistio === 'Sí'; }).length + ' presentes de ' + conf.length + '</div><button class="btn rojo full" onclick="cerrarCursoUI()">Cerrar curso y aprobar</button></div>' : '') + '</div>';
     }
     if (esAdmin && esp.length) {
       h += '<div class="card"><h2>Lista de espera (' + esp.length + ')</h2><table class="tabla">' + esp.map(function (x) {
         return '<tr><td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '<div style="font-size:11.5px;color:var(--gris)">Anotado ' + esc(x.creado) + ' · ' + esc(x.mail) + '</div></td><td style="text-align:right;white-space:nowrap"><button class="btn chico rojo" onclick="confirmarEspera(\'' + x.id + '\')">Darle el lugar</button> <button class="btn chico" onclick="modalPersona(\'' + x.id + '\')">Editar</button></td></tr>';
       }).join('') + '</table></div>';
     }
-    if (esAdmin) h += '<div class="cols" style="grid-template-columns:1fr 1fr"><div class="card"><h2>El día del curso</h2><p style="margin:0;font-size:13px;color:var(--gris)">El instructor marca «Asistió» y «Aprobado» desde el celular. Al aprobar, la persona queda lista para «Pasar a ACES» (Etapa 3).</p></div><div class="card"><h2>Inscripción</h2><p style="margin:0;font-size:13px;color:var(--gris)">Se carga a mano con «+ Inscribir», o cada persona completa el formulario y entra sola acá con su origen.</p></div></div>';
+    if (esAdmin) h += '<div class="cols" style="grid-template-columns:1fr 1fr"><div class="card"><h2>El día del curso</h2><p style="margin:0;font-size:13px;color:var(--gris)">El instructor marca «Asistió» desde el celular y al final toca «Cerrar curso y aprobar»: los presentes quedan aprobados y listos para ACES (o para el certificado Salvarte).</p></div><div class="card"><h2>Inscripción</h2><p style="margin:0;font-size:13px;color:var(--gris)">Se carga a mano con «+ Inscribir», o cada persona completa el formulario y entra sola acá con su origen.</p></div></div>';
     $('main').innerHTML = h;
-  }).catch(fallo);
+  });
 }
 
+function bajarAsistencia(fid) {
+  ocupado($('btnAsis'), true, 'Armando PDF…');
+  api('documentoAsistencia', fid).then(function (r) { ocupado($('btnAsis'), false); descargarB64(r.nombre, r.base64); toast('Lista de asistencia descargada'); }).catch(function (e) { ocupado($('btnAsis'), false); fallo(e); });
+}
+function cerrarCursoUI() {
+  var d = S.datos.insc, conf = d.filas.filter(function (x) { return x.estado === 'Confirmada'; });
+  var pres = conf.filter(function (x) { return x.asistio === 'Sí' && !x.evaluacion; }).length, sin = conf.filter(function (x) { return !x.asistio; }).length;
+  abrirModal('<h3>Cerrar curso</h3><p><b>' + pres + '</b> presente(s) quedan <b>aprobados</b>.' + (sin ? '<br><b>' + sin + '</b> persona(s) sin marcar.' : '') + '</p>' +
+    (sin ? '<label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--negro)"><input type="checkbox" id="cAus" checked> Marcar como ausentes a las que no tienen asistencia</label>' : '') +
+    '<p class="pie">Los que marcaste «Desaprobado» no cambian. La fecha queda cerrada para nuevas inscripciones.</p><div class="modal-pie"><button class="btn" onclick="cerrarModal()">Volver</button><button class="btn rojo" id="cBtnC" onclick="confirmarCierre()">Cerrar y aprobar</button></div>');
+}
+function confirmarCierre() {
+  var fid = S.datos.insc.fecha.id, aus = $('cAus') ? $('cAus').checked : false;
+  ocupado($('cBtnC'), true, 'Cerrando…');
+  api('cerrarCurso', fid, aus).then(function (r) { cerrarModal(); toast('Curso cerrado: ' + r.aprobados + ' aprobados'); delete CACHE['insc:' + fid]; ir('inscriptos', fid); }).catch(function (e) { ocupado($('cBtnC'), false); fallo(e); });
+}
 function marcar(id, si) { if (si) S.sel[id] = 1; else delete S.sel[id]; redibujarInscriptos(); }
 function marcarTodos(si) { S.sel = {}; if (si) S.datos.insc.filas.forEach(function (x) { if (x.estado === 'Confirmada') S.sel[x.id] = 1; }); redibujarInscriptos(); }
 function enviarSeleccion(plantilla) { ir('mails', { tab: 'enviar', fechaId: S.datos.insc.fecha.id, ids: Object.keys(S.sel), plantilla: plantilla }); }
@@ -614,8 +688,9 @@ function ciclar(id, campo) {
 function redibujarInscriptos() {
   // Vuelve a pintar con los datos que ya están en memoria (sin ir al servidor)
   var d = S.datos.insc, y = window.scrollY;
-  var orig = api; api = function () { return Promise.resolve(d); };
-  try { verInscriptos(d.fecha.id); } finally { api = orig; }
+  S.toque = Date.now();
+  CACHE['insc:' + d.fecha.id] = d; CACHE_T['insc:' + d.fecha.id] = Date.now();
+  verInscriptos(d.fecha.id);
   setTimeout(function () { window.scrollTo(0, y); }, 0);
 }
 
@@ -681,11 +756,12 @@ function darBaja(insId) {
 
 // ================= ACES =================
 function chipAces(e) {
-  var m = { 'Aprobado': ['c-gris', 'Falta'], 'Cargado en ACES': ['c-verde', 'Cargado'], 'Certificado ACES': ['c-azul', 'Certificado'], 'Enviado': ['c-verde', 'Enviado'], 'Certificado emitido por ACES': ['c-violeta', 'Emitido por ACES'] }[e] || ['c-gris', e || '—'];
+  var m = { 'Aprobado': ['c-gris', 'Falta'], 'Cargado en ACES': ['c-verde', 'Cargado'], 'Certificado ACES': ['c-azul', 'Certificado'], 'Enviado': ['c-verde', 'Enviado'], 'Certificado emitido por ACES': ['c-violeta', 'Emitido por ACES'], 'Certificado Salvarte': ['c-azul', 'Certificado'], 'Anulado': ['c-rojo', 'Anulado'] }[e] || ['c-gris', e || '—'];
   return '<span class="chip ' + m[0] + '">' + esc(m[1]) + '</span>';
 }
 function verAces(fechaId) {
-  api('acesListar', typeof fechaId === 'string' ? fechaId : '').then(function (d) {
+  var fid = typeof fechaId === 'string' ? fechaId : '';
+  cargar('aces:' + fid, function () { return api('acesListar', fid); }, function (d) {
     S.datos.aces = d;
     if (!d.fecha) {
       $('main').innerHTML = '<div class="cab"><div><h1>Pasar a ACES Point</h1></div></div><div class="card vacio">Todavía no hay personas aprobadas. En <b>Inscriptos</b> marcá «Asistió» y «Aprobado» después del curso: los aprobados aparecen acá, listos para cargar en ACES.</div>';
@@ -698,7 +774,7 @@ function verAces(fechaId) {
     }
     if (S.acesIdx >= d.filas.length) S.acesIdx = 0;
     pintarAces();
-  }).catch(fallo);
+  });
 }
 function pintarAces() {
   var d = S.datos.aces, f = d.fecha, filas = d.filas;
@@ -745,7 +821,7 @@ function siguientePendiente() {
 }
 function marcarCargado() {
   var x = S.datos.aces.filas[S.acesIdx];
-  ocupado($('acesBtn'), true, 'Guardando…');
+  ocupado($('acesBtn'), true, 'Guardando…'); S.toque = Date.now();
   api('acesMarcar', x.id, 'Cargado en ACES').then(function () {
     x.estado = 'Cargado en ACES';
     var j = siguientePendiente();
@@ -821,6 +897,209 @@ function enviarCertificados() {
 function emitidosPorAces() {
   if (!confirm('¿ACES ya les mandó el certificado directamente a los alumnos? Los que están «Cargado» pasan a «Emitido por ACES» y no se les manda nada.')) return;
   api('acesMarcarTodos', S.acesFecha, 'Certificado emitido por ACES').then(function (n) { toast(n + ' marcados como emitidos por ACES'); verAces(S.acesFecha); }).catch(fallo);
+}
+
+
+// ================= FIRMA =================
+function mostrarFirma(f, texto) {
+  var cv = $('firmaCanvas'); if (!cv) return;
+  $('firmaEstado').textContent = texto;
+  if (!f) { cv.style.display = 'none'; return; }
+  var bin = atob(f.bits), rb = Math.ceil(f.w / 8), pad = 20;
+  cv.width = f.w + pad * 2; cv.height = f.h + pad * 2; cv.style.display = 'block'; cv.style.maxHeight = '160px';
+  var ctx = cv.getContext('2d'); ctx.fillStyle = '#FFF9F5'; ctx.fillRect(0, 0, cv.width, cv.height);
+  var img = ctx.getImageData(pad, pad, f.w, f.h), px = img.data;
+  for (var y = 0; y < f.h; y++) for (var x = 0; x < f.w; x++) {
+    if (bin.charCodeAt(y * rb + (x >> 3)) & (0x80 >> (x & 7))) { var k = (y * f.w + x) * 4; px[k] = 27; px[k + 1] = 58; px[k + 2] = 140; px[k + 3] = 255; }
+  }
+  ctx.putImageData(img, pad, pad);
+}
+// Convierte la imagen en «tinta» de 1 bit: sirve una captura de Notas (clara u oscura), una foto en papel o un PNG sin fondo
+function subirFirma(input) {
+  var file = input.files && input.files[0]; input.value = '';
+  if (!file) return;
+  var url = URL.createObjectURL(file), im = new Image();
+  im.onload = function () {
+    var max = 1600, esc = Math.min(1, max / Math.max(im.width, im.height));
+    var w = Math.round(im.width * esc), hh = Math.round(im.height * esc);
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+    var ctx = cv.getContext('2d'); ctx.drawImage(im, 0, 0, w, hh);
+    var px = ctx.getImageData(0, 0, w, hh).data, n = w * hh;
+    var lum = new Float32Array(n), alfa = new Uint8Array(n), suma = 0, opacos = 0;
+    for (var i = 0; i < n; i++) { var k = i * 4; alfa[i] = px[k + 3]; lum[i] = 0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]; if (alfa[i] > 200) { suma += lum[i]; opacos++; } }
+    var transparente = opacos < n * 0.6, oscuro = !transparente && suma / Math.max(1, opacos) < 110;
+    var tinta = new Uint8Array(n), x0 = w, y0 = hh, x1 = -1, y1 = -1;
+    for (var j = 0; j < n; j++) {
+      var t = transparente ? alfa[j] > 90 : (alfa[j] > 90 && (oscuro ? lum[j] > 150 : lum[j] < 120));
+      if (t) { tinta[j] = 1; var xx = j % w, yy = (j / w) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+    }
+    URL.revokeObjectURL(url);
+    if (x1 < 0) { toast('No encontré la firma en la imagen. Probá con más contraste.', true); return; }
+    var cw = x1 - x0 + 1, ch = y1 - y0 + 1, escala = Math.min(1, 400 / ch, 1400 / cw);
+    var W = Math.max(11, Math.round(cw * escala)), H = Math.max(11, Math.round(ch * escala)), rb = Math.ceil(W / 8);
+    var bytes = new Uint8Array(rb * H);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      // un punto es tinta si hay tinta en su zona original (así el trazo no se afina al achicar)
+      var sx0 = x0 + Math.floor(x / escala), sy0 = y0 + Math.floor(y / escala), sx1 = Math.min(x1, x0 + Math.floor((x + 1) / escala)), sy1 = Math.min(y1, y0 + Math.floor((y + 1) / escala)), hay = 0;
+      for (var sy = sy0; sy <= sy1 && !hay; sy++) for (var sx = sx0; sx <= sx1; sx++) if (tinta[sy * w + sx]) { hay = 1; break; }
+      if (hay) bytes[y * rb + (x >> 3)] |= 0x80 >> (x & 7);
+    }
+    var bin = ''; for (var b = 0; b < bytes.length; b++) bin += String.fromCharCode(bytes[b]);
+    var f = { w: W, h: H, bits: btoa(bin) };
+    mostrarFirma(f, 'Así va a quedar. Guardando…');
+    api('firmaGuardar', f).then(function () { mostrarFirma(f, '¡Listo! Esta es la firma que se usa ahora.'); toast('Firma guardada'); }).catch(function (e) { mostrarFirma(null, ''); fallo(e); });
+  };
+  im.onerror = function () { toast('No pude abrir esa imagen.', true); };
+  im.src = url;
+}
+
+// ================= AGENDA =================
+var DIAS_AG = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+var MESES_AG = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+function claseCatAg(c) { return { 'Emergencias y RCP': 'c-emergencias', 'Prevención': 'c-prevencion', 'Escuelas': 'c-escuelas' }[c] || 'c-prevencion'; }
+function isoDe(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function verAgenda() {
+  if (!S.ag) { var h0 = new Date(); S.ag = { vista: 'mes', ref: new Date(h0.getFullYear(), h0.getMonth(), h0.getDate()) }; }
+  cargar('agenda', function () { return api('agendaDatos'); }, function (d) { S.datos.agenda = d; pintarAgenda(); });
+}
+function pintarAgenda() {
+  var d = S.datos.agenda, ag = S.ag, porDia = {};
+  d.fechas.forEach(function (f) { (porDia[f.dia] = porDia[f.dia] || []).push(f); });
+  var ev = function (f) {
+    return '<a class="ev ' + claseCatAg(f.categoria) + (f.estado === 'Cancelado' ? ' cancelado' : '') + '" onclick="ir(\'inscriptos\',\'' + f.id + '\')" title="' + esc(f.curso + ' · ' + f.horario + ' · ' + (f.institucion || f.lugar)) + '"><b>' + esc(f.hIni) + '</b> ' + esc(f.cursoCorto) + ' <span class="lug">· ' + f.ocupados + '/' + f.cupo + '</span></a>';
+  };
+  var titulo, cuerpo = '', ref = ag.ref, hoy = hoyStr();
+  if (ag.vista === 'mes') {
+    titulo = MESES_AG[ref.getMonth()] + ' ' + ref.getFullYear();
+    var primero = new Date(ref.getFullYear(), ref.getMonth(), 1), ini = new Date(primero); ini.setDate(1 - ((primero.getDay() + 6) % 7));
+    cuerpo = '<div class="mes">' + DIAS_AG.map(function (x) { return '<div class="dn">' + x + '</div>'; }).join('');
+    for (var k = 0; k < 42; k++) {
+      var dd = new Date(ini); dd.setDate(ini.getDate() + k); var iso = isoDe(dd);
+      if (k >= 35 && dd.getMonth() !== ref.getMonth()) break;
+      cuerpo += '<div class="dia' + (dd.getMonth() !== ref.getMonth() ? ' fuera' : '') + (iso === hoy ? ' hoy' : '') + '"><span class="num">' + dd.getDate() + '</span>' + (porDia[iso] || []).map(ev).join('') + '</div>';
+    }
+    cuerpo += '</div>';
+  } else if (ag.vista === 'semana') {
+    var lun = new Date(ref); lun.setDate(ref.getDate() - ((ref.getDay() + 6) % 7));
+    var dom = new Date(lun); dom.setDate(lun.getDate() + 6);
+    titulo = lun.getDate() + ' ' + MESES_AG[lun.getMonth()].slice(0, 3).toLowerCase() + ' – ' + dom.getDate() + ' ' + MESES_AG[dom.getMonth()].slice(0, 3).toLowerCase() + ' ' + dom.getFullYear();
+    cuerpo = '<div class="semana">';
+    for (var i = 0; i < 7; i++) {
+      var di = new Date(lun); di.setDate(lun.getDate() + i); var is = isoDe(di), lista = porDia[is] || [];
+      cuerpo += '<div class="col' + (is === hoy ? ' hoy' : '') + '"><h4>' + DIAS_AG[i] + ' ' + di.getDate() + '</h4>' + (lista.length ? lista.map(function (f) {
+        return '<a class="ev ' + claseCatAg(f.categoria) + (f.estado === 'Cancelado' ? ' cancelado' : '') + '" onclick="ir(\'inscriptos\',\'' + f.id + '\')"><b>' + esc(f.horario) + '</b><br>' + esc(f.curso) + '<br>' + esc(f.institucion || f.lugar || '') + '<br>' + f.ocupados + '/' + f.cupo + ' inscriptos</a>';
+      }).join('') : '<span style="color:var(--gris2);font-size:12px">Libre</span>') + '</div>';
+    }
+    cuerpo += '</div>';
+  } else {
+    titulo = 'Próximas fechas';
+    var prox = d.fechas.filter(function (f) { return f.dia >= hoy; });
+    var mesAct = '';
+    cuerpo = '<div class="card" style="padding:0">' + (prox.length ? '<table class="tabla">' + prox.map(function (f) {
+      var m = f.dia.slice(0, 7), fila = '';
+      if (m !== mesAct) { mesAct = m; fila = '<tr><th colspan="5" style="background:#FAF8F6">' + MESES_AG[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4) + '</th></tr>'; }
+      return fila + '<tr class="clic" onclick="ir(\'inscriptos\',\'' + f.id + '\')"><td style="white-space:nowrap">' + esc(f.fechaCorta) + ' · ' + esc(f.hIni) + '</td><td><span class="chip ' + claseCat(f.categoria) + '" style="font-size:10px">' + esc(f.categoria) + '</span> ' + esc(f.curso) + '</td><td>' + esc(f.institucion || f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + '</td><td>' + chipEstado(f.estado) + '</td></tr>';
+    }).join('') + '</table>' : '<p class="vacio">No hay fechas próximas.</p>') + '</div>';
+  }
+  var h = '<div class="cab"><div><h1>Agenda</h1><div class="bajada">Tocá un curso para ver sus inscriptos.</div></div>' + (S.rol === 'Administrador' ? '<div class="acciones"><button class="btn rojo" onclick="ir(\'cursos\',{nuevaFecha:true})">+ Nueva fecha</button></div>' : '') + '</div>';
+  h += '<div class="ag-nav">' + (ag.vista !== 'lista' ? '<button class="btn chico" onclick="moverAgenda(-1)">‹</button><button class="btn chico" onclick="moverAgenda(0)">Hoy</button><button class="btn chico" onclick="moverAgenda(1)">›</button>' : '') + '<h2>' + esc(titulo) + '</h2>' +
+    '<div class="seg">' + [['mes', 'Mes'], ['semana', 'Semana'], ['lista', 'Lista']].map(function (v) { return '<a class="' + (ag.vista === v[0] ? 'on' : '') + '" onclick="S.ag.vista=\'' + v[0] + '\';pintarAgenda()">' + v[1] + '</a>'; }).join('') + '</div></div>';
+  h += cuerpo + '<div class="leyenda"><span style="--c:#B42318">Emergencias y RCP</span><span style="--c:#3538CD">Prevención</span><span style="--c:#067647">Escuelas</span><span>· inscriptos / cupo</span></div>';
+  $('main').innerHTML = h;
+}
+function moverAgenda(dir) {
+  var ag = S.ag, r = ag.ref;
+  if (dir === 0) { var h0 = new Date(); ag.ref = new Date(h0.getFullYear(), h0.getMonth(), h0.getDate()); }
+  else if (ag.vista === 'mes') ag.ref = new Date(r.getFullYear(), r.getMonth() + dir, 1);
+  else ag.ref = new Date(r.getFullYear(), r.getMonth(), r.getDate() + 7 * dir);
+  pintarAgenda();
+}
+
+// ================= DOCUMENTOS =================
+function verDocumentos(extra) {
+  var tab = (extra && extra.tab) || (typeof extra === 'string' && extra ? 'certificados' : (S.docTab || 'asistencia'));
+  S.docTab = tab;
+  var cab = '<div class="cab"><div><h1>Documentos</h1><div class="bajada">PDF listos para imprimir o mandar, con tu firma. Quedan guardados en tu Drive.</div></div></div>' +
+    '<div class="tabs">' + [['asistencia', 'Lista de asistencia'], ['presupuesto', 'Presupuesto'], ['certificados', 'Certificados Salvarte']].map(function (t) {
+      return '<a class="' + (t[0] === tab ? 'on' : '') + '" onclick="ir(\'documentos\',{tab:\'' + t[0] + '\'})">' + t[1] + '</a>';
+    }).join('') + '</div>';
+  if (tab === 'asistencia') {
+    api('cursosListar').then(function (d) {
+      var fs = d.fechas.filter(function (f) { return f.estado !== 'Cancelado'; });
+      $('main').innerHTML = cab + '<div class="card" style="max-width:640px"><h2>Lista de asistencia para firmar</h2><p style="margin:0 0 6px;font-size:13px;color:var(--gris)">Una hoja con los inscriptos confirmados (apellido, nombre y DNI), una columna para que firmen y renglones libres para quien se suma en el momento. Abajo va tu firma.</p>' +
+        '<label>Fecha del curso</label><select id="docFecha">' + fs.map(function (f) { return '<option value="' + f.id + '">' + esc(f.cursoCorto + ' · ' + f.fechaCorta + ' ' + f.hIni + (f.institucion ? ' · ' + f.institucion : '') + ' (' + f.ocupados + ' inscriptos)') + '</option>'; }).join('') + '</select>' +
+        '<div style="text-align:right;margin-top:12px"><button class="btn rojo" id="btnAsis" onclick="bajarAsistencia($(\'docFecha\').value)"' + (fs.length ? '' : ' disabled') + '>Descargar PDF</button></div></div>';
+    }).catch(fallo);
+  } else if (tab === 'presupuesto') {
+    api('cursosListar').then(function (d) {
+      S.datos.cursosDoc = d;
+      var cs = d.cursos.filter(function (c) { return c.activo; });
+      $('main').innerHTML = cab + '<div class="cols" style="grid-template-columns:1.3fr 1fr"><div class="card"><h2>Presupuesto para una institución</h2>' +
+        '<div class="grid2"><div><label>Institución *</label><input type="text" id="prInst" list="dlInst2" placeholder="Ej.: Escuela N.º 12"><datalist id="dlInst2">' + d.instituciones.map(function (i) { return '<option value="' + esc(i) + '">'; }).join('') + '</datalist></div><div><label>Contacto</label><input type="text" id="prCont" placeholder="Nombre de quien lo pidió"></div></div>' +
+        '<div class="grid2"><div><label>Mail de la institución</label><input type="email" id="prMail"></div><div><label>Curso *</label><select id="prCurso" onchange="precioSugerido()">' + cs.map(function (c) { return '<option value="' + c.id + '">' + esc(c.nombre) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="grid3"><div><label>Participantes *</label><input type="number" id="prPart" min="1" value="20" oninput="totalPres()"></div><div><label>Precio por persona ($)</label><input type="number" id="prPrecio" min="0" oninput="totalPres()"></div><div><label>Total</label><div id="prTotal" style="font-size:20px;font-weight:700;padding-top:6px;color:var(--rojo)">—</div></div></div>' +
+        '<div class="grid3"><div><label>Modalidad</label><select id="prMod"><option>Presencial</option><option>Virtual</option><option>Mixta</option></select></div><div><label>Fecha tentativa</label><input type="text" id="prFecha" placeholder="Ej.: marzo 2027"></div><div><label>Lugar</label><input type="text" id="prLugar" placeholder="Ej.: en la escuela"></div></div>' +
+        '<label>Notas (salen en «Condiciones»)</label><input type="text" id="prNotas" placeholder="Ej.: se puede dividir en dos grupos">' +
+        '<div class="err" id="prErr"></div><div class="acciones" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="prBtn1" onclick="crearPresupuesto(false)">Descargar PDF</button><button class="btn rojo" id="prBtn2" onclick="crearPresupuesto(true)">Descargar y mandar por mail</button></div></div>' +
+        '<div class="card"><h2>Qué incluye el PDF</h2><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--gris);line-height:1.7"><li>Número correlativo (PRES-año-001) y fecha de validez.</li><li>Curso, duración, modalidad, cantidad de personas, precio y total.</li><li>Qué incluye: certificado (ACES o Salvarte), material y lista de asistencia.</li><li>Contenidos del curso (lo que cargaste en Cursos).</li><li>Tus datos de pago, tu firma y tus datos de contacto.</li></ul><p class="pie">Si lo mandás por mail, va con la plantilla «Presupuesto para instituciones». Se guarda en Drive, en «Salvarte · Archivos / Presupuestos».</p></div></div>';
+      precioSugerido();
+    }).catch(fallo);
+  } else {
+    var fid = typeof extra === 'string' ? extra : (extra && extra.fechaId) || '';
+    cargar('certs:' + fid, function () { return api('certSalvarteListar', fid); }, function (d) { S.datos.certs = d; pintarCerts(cab); });
+  }
+}
+function precioSugerido() {
+  var c = S.datos.cursosDoc.cursos.find(function (x) { return x.id === $('prCurso').value; });
+  $('prPrecio').value = c && c.precio !== '' ? c.precio : ''; totalPres();
+}
+function totalPres() {
+  var t = Number($('prPart').value) * Number($('prPrecio').value);
+  $('prTotal').textContent = t > 0 ? '$ ' + String(Math.round(t)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '—';
+}
+function crearPresupuesto(enviar) {
+  var d = { institucion: $('prInst').value, contacto: $('prCont').value, mail: $('prMail').value, cursoId: $('prCurso').value, participantes: $('prPart').value, precio: $('prPrecio').value, modalidad: $('prMod').value, fechaTentativa: $('prFecha').value, lugar: $('prLugar').value, notas: $('prNotas').value };
+  if (enviar && !confirm('¿Mandar el presupuesto a ' + (d.mail || '(sin mail)') + '?')) return;
+  $('prErr').textContent = ''; var b = $(enviar ? 'prBtn2' : 'prBtn1'); ocupado(b, true, 'Armando PDF…');
+  api('presupuestoCrear', d, enviar).then(function (r) {
+    ocupado(b, false); descargarB64(r.nombre, r.base64);
+    toast('Presupuesto ' + r.numero + (r.enviado ? ' descargado y enviado' : ' descargado'));
+  }).catch(function (e) { ocupado(b, false); $('prErr').textContent = e.message; });
+}
+function pintarCerts(cab) {
+  var d = S.datos.certs;
+  if (!d.fecha) {
+    $('main').innerHTML = cab + '<div class="card" style="max-width:720px"><h2>Certificados Salvarte</h2><p style="margin:0;font-size:14px">Son solo para tus <b>cursos propios</b>, los que no pasan por ACES. En <b>Cursos</b>, el curso tiene que tener «Certificado: Salvarte».</p><p class="pie">Todavía no hay aprobados en cursos de ese tipo. Los cursos ACES tienen su certificado oficial: se manejan desde la pantalla <b>ACES</b>.</p>' + (d.firma ? '' : '<p class="aviso-env">Antes de generar certificados, subí tu firma en Configuración.</p>') + '</div>';
+    return;
+  }
+  var f = d.fecha, pend = d.filas.filter(function (x) { return ['Certificado Salvarte', 'Enviado', 'Anulado'].indexOf(x.estado) < 0; }).length;
+  var listos = d.filas.filter(function (x) { return x.estado === 'Certificado Salvarte'; }).length;
+  var h = cab + '<div class="selfecha"><select onchange="ir(\'documentos\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
+  if (!d.firma) h += '<p class="aviso-env">Todavía no subiste tu firma: los certificados saldrían sin firma. Subila en <a style="cursor:pointer" onclick="ir(\'config\')">Configuración</a>.</p>';
+  h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">' + esc(f.curso) + ' · ' + esc(f.fechaCorta) + '</h2><div class="acciones"><button class="btn" id="cgBtn" onclick="generarCerts()"' + (pend ? '' : ' disabled') + '>Generar certificados (' + pend + ')</button><button class="btn rojo" id="ceBtn" onclick="enviarCertsSalvarte()"' + (listos ? '' : ' disabled') + '>Enviar por mail (' + listos + ')</button></div></div>' +
+    '<div class="scroll"><table class="tabla"><tr><th>Apellido y nombre</th><th>DNI</th><th>Mail</th><th>N.º de certificado</th><th>Estado</th><th></th></tr>' + d.filas.map(function (x) {
+      return '<tr><td><b>' + esc(x.apellido) + '</b>, ' + esc(x.nombre) + '</td><td>' + esc(x.dni) + '</td><td style="font-size:12.5px">' + (x.mail ? esc(x.mail) : '<span style="color:var(--rojo)">sin mail</span>') + '</td><td style="font-family:ui-monospace,monospace;font-size:12.5px">' + esc(x.nro || '—') + '</td><td>' + chipAces(x.estado === 'Aprobado' ? 'Aprobado' : x.estado) + '</td><td style="white-space:nowrap;text-align:right">' +
+        (x.archivo ? '<button class="btn chico" onclick="bajarCert(\'' + x.id + '\')">PDF</button> ' : '') + (x.nro && x.estado !== 'Anulado' ? '<button class="btn chico" onclick="anularCert(\'' + x.id + '\',\'' + esc(x.nro) + '\')">Anular</button>' : '') + '</td></tr>';
+    }).join('') + '</table></div><p class="pie">Cada certificado lleva un número único (SALV-año-número), tu firma y un QR que abre la página de verificación con tu credencial de ACES. Si anulás uno, el QR muestra «anulado».</p></div>';
+  $('main').innerHTML = h;
+}
+function generarCerts() {
+  ocupado($('cgBtn'), true, 'Generando…');
+  api('certSalvarteGenerar', S.datos.certs.fecha.id).then(function (r) { toast(r.generados + ' certificado(s) generados'); delete CACHE['certs:' + S.datos.certs.fecha.id]; ir('documentos', S.datos.certs.fecha.id); }).catch(function (e) { ocupado($('cgBtn'), false); fallo(e); });
+}
+function enviarCertsSalvarte() {
+  var n = S.datos.certs.filas.filter(function (x) { return x.estado === 'Certificado Salvarte'; }).length;
+  if (!confirm('¿Mandar ' + n + ' certificado(s) por mail? Cada persona recibe el suyo adjunto.')) return;
+  ocupado($('ceBtn'), true, 'Enviando…');
+  api('certSalvarteEnviar', S.datos.certs.fecha.id).then(function (r) {
+    abrirModal('<h3>' + (r.errores.length ? 'Envío con problemas' : '¡Certificados enviados!') + '</h3><p>Se enviaron <b>' + r.enviados + '</b>.</p>' + (r.sinMail.length ? '<p style="color:var(--rojo)">Sin mail cargado: ' + esc(r.sinMail.join('; ')) + '.</p>' : '') + (r.errores.length ? '<div class="card" style="font-size:13px">' + r.errores.map(function (x) { return '<b>' + esc(x.nombre) + ':</b> ' + esc(x.error); }).join('<br>') + '</div>' : '') + '<div class="modal-pie"><button class="btn rojo" onclick="cerrarModal()">Listo</button></div>');
+    delete CACHE['certs:' + S.datos.certs.fecha.id]; ir('documentos', S.datos.certs.fecha.id);
+  }).catch(function (e) { ocupado($('ceBtn'), false); fallo(e); });
+}
+function bajarCert(id) { toast('Descargando…'); api('certDescargar', id).then(function (r) { descargarB64(r.nombre, r.base64); }).catch(fallo); }
+function anularCert(id, nro) {
+  if (!confirm('¿Anular el certificado ' + nro + '? Quien escanee su QR va a ver «anulado». No se puede deshacer.')) return;
+  api('certAnular', id).then(function () { toast('Certificado anulado'); delete CACHE['certs:' + S.datos.certs.fecha.id]; ir('documentos', S.datos.certs.fecha.id); }).catch(fallo);
 }
 
 // ================= MAILS =================
@@ -988,7 +1267,7 @@ function verConfig() {
       (c.url ? '<label>Motor en Google (va en config.js)</label><div class="linkbox"><input type="text" readonly value="' + esc(c.url) + '"><button class="btn" onclick="copiar(\'' + c.url + '\')">Copiar</button></div>' : '') +
       (c.cuota != null ? '<p class="pie">Mails disponibles hoy en tu Gmail: ' + c.cuota + '</p>' : '') + '</div>';
     h += '<div class="card"><h2>Tus datos</h2>' + c.filas.map(function (f, i) {
-      var ro = f.clave === 'Carpeta de Drive (ID)';
+      var ro = f.clave === 'Carpeta de Drive (ID)' || f.clave === 'Firma (archivo)';
       var largo = f.clave === 'Datos de pago';
       return '<label>' + esc(f.clave) + '</label>' + (largo ? '<textarea id="cfg' + i + '" style="min-height:70px">' + esc(f.valor) + '</textarea>' : '<input type="text" id="cfg' + i + '" value="' + esc(f.valor) + '"' + (ro ? ' readonly style="background:#FAF8F6"' : '') + '>') + '<div style="font-size:11.5px;color:var(--gris2);margin-top:2px">' + esc(f.desc) + '</div>';
     }).join('') + '<div style="text-align:right;margin-top:12px"><button class="btn rojo" id="cfgBtn" onclick="guardarConfig()">Guardar datos</button></div></div>';
@@ -997,8 +1276,12 @@ function verConfig() {
       us.map(function (u, i) {
         return '<tr' + (u.activo ? '' : ' style="opacity:.5"') + '><td>' + esc(u.usuario) + (u.bloqueado ? ' <span class="chip c-rojo">bloqueado</span>' : '') + '</td><td>' + esc(u.nombre) + '</td><td>' + esc(u.rol) + '</td><td style="font-size:12px">' + esc(u.ultimo || '—') + '</td><td style="white-space:nowrap;text-align:right"><button class="btn chico" onclick="modalUsuario(' + i + ')">Editar</button> <button class="btn chico" onclick="resetearUsuario(\'' + esc(u.usuario) + '\')">Clave temporal</button></td></tr>';
       }).join('') + '</table></div></div>';
+    h += '<div class="card"><h2>Tu firma manuscrita</h2><p style="margin:0;font-size:13px;color:var(--gris)">Se agrega sola a la lista de asistencia, al presupuesto y a los certificados Salvarte (nunca a los de ACES). Queda guardada en tu Drive, no en GitHub.</p>' +
+      '<canvas class="firma-prev" id="firmaCanvas" width="10" height="10" style="display:none"></canvas><p class="pie" id="firmaEstado">Buscando tu firma…</p>' +
+      '<label class="btn" style="margin:0;color:var(--negro);font-size:14px">Subir firma (foto o imagen)<input type="file" accept="image/*" style="display:none" onchange="subirFirma(this)"></label></div>';
     h += miClave;
     $('main').innerHTML = h;
+    api('firmaVer').then(function (f) { mostrarFirma(f, f ? 'Esta es la firma que se usa hoy.' : 'Todavía no subiste tu firma.'); }).catch(function () { });
   }).catch(fallo);
 }
 function guardarConfig() {
@@ -1041,7 +1324,7 @@ function mostrarClaveTemporal(u, c) {
 (function () {
   var t = leerToken();
   if (!window.API_URL || API_URL.indexOf('https://script.google.com/') !== 0) { $('vLogin').classList.remove('hidden'); $('lErr').textContent = 'Falta pegar la dirección del motor en el archivo config.js.'; return; }
-  if (!t) { $('vLogin').classList.remove('hidden'); return; }
+  if (!t) { $('vLogin').classList.remove('hidden'); llamar('ping').catch(function () { }); return; }
   llamar('retomarSesion', t).then(entrar).catch(function () { guardarToken(null); $('vLogin').classList.remove('hidden'); });
 })();
 </script>

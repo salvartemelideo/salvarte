@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Salvarte · Verificación de certificado</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="config.js"></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:#1C1917;background:#EFEAE6;font-size:15px}
+.app{max-width:460px;min-height:100vh;margin:0 auto;background:#FFF9F5;display:flex;flex-direction:column}
+header{background:#fff;border-bottom:1px solid #E7E1DC;padding:14px 18px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+header span{color:#57534E;font-weight:400;font-size:14px}
+.c{padding:18px;flex:1}
+.estado{display:flex;gap:12px;align-items:center;border-radius:12px;padding:14px}
+.estado b{display:block;font-size:17px}.estado span{font-size:12.5px;color:#57534E}
+.ok{background:#DCFAE6;border:1px solid #ABEFC6}.ok .ico{background:#067647}
+.mal{background:#FEE4E2;border:1px solid #FECDCA}.mal .ico{background:#B42318}
+.anu{background:#FEF0C7;border:1px solid #FEDF89}.anu .ico{background:#B54708}
+.ico{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ficha{background:#fff;border:1px solid #E7E1DC;border-radius:12px;padding:14px;margin-top:14px}
+.lb{font-size:11px;color:#78716C;text-transform:uppercase;letter-spacing:.08em;margin-top:12px}.lb:first-child{margin-top:0}
+.v{font-size:15px;font-weight:600;margin-top:2px}.v.grande{font-size:20px}.v.gris{font-weight:400;color:#57534E;font-size:13px}.mono{font-family:ui-monospace,monospace;letter-spacing:.03em}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aces{display:flex;gap:10px;align-items:center;margin-top:12px;border:1px solid #ABEFC6;background:#F3FCF6;border-radius:10px;padding:10px}
+.aces b{display:block;font-size:13px;color:#067647}.aces span{display:block;font-size:11.5px;color:#57534E}
+.btn{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#B42318;border:1px solid #E7E1DC;background:#fff;border-radius:8px;padding:6px 12px;text-decoration:none}
+.btn-g{display:block;text-align:center;margin-top:14px;border:1px solid #E7E1DC;background:#fff;border-radius:11px;padding:13px;font-weight:700;color:#1C1917;text-decoration:none}
+.nota{font-size:12px;color:#78716C;margin:14px 2px 0;line-height:1.45}
+.firma{text-align:center;color:#78716C;font-size:12px;padding:18px 0 14px}
+.cargando{text-align:center;color:#57534E;padding:60px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><svg class="mono" width="15" height="26" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#B42318" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#1C1917" stroke-width="28" stroke-linecap="round"/></svg>Salvarte <span>· Verificación</span></header>
+  <div class="c" id="c"><div class="cargando">Verificando el certificado…</div></div>
+  <div class="firma">Salvarte · Capacitaciones Ángel Melideo</div>
+</div>
+<script>
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+var n = (new URLSearchParams(location.search).get('n') || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '').slice(0, 30);
+function mostrar(r) {
+  var h = '';
+  if (r.estado === 'valido') {
+    h = '<div class="estado ok"><div class="ico">✓</div><div><b>Certificado válido</b><span>Emitido por Salvarte</span></div></div>' +
+      '<div class="ficha"><div class="lb">Certificado N.º</div><div class="v mono">' + esc(r.numero) + '</div>' +
+      '<div class="lb">Alumno/a</div><div class="v grande">' + esc(r.nombre) + '</div>' + (r.dni ? '<div class="v gris">DNI ' + esc(r.dni) + '</div>' : '') +
+      '<div class="lb">Curso</div><div class="v">' + esc(r.curso) + '</div>' +
+      '<div class="g2"><div><div class="lb">Fecha</div><div class="v">' + esc(r.fecha) + '</div></div>' + (r.horas ? '<div><div class="lb">Duración</div><div class="v">' + esc(r.horas) + '</div></div>' : '') + '</div>' +
+      '<div class="lb">Instructor</div><div class="v">' + esc(r.instructor) + ' · Instructor certificado</div>' +
+      (r.credencial ? '<div class="aces"><div><b>✓ Instructor certificado ACES</b><span>La credencial la emite y la confirma ACES</span><a class="btn" href="' + esc(r.credencial) + '" target="_blank" rel="noopener">Ver credencial ↗</a></div></div>' : '') +
+      '</div><p class="nota">Estos datos salen del registro de Salvarte en el momento de la consulta. Por privacidad, el DNI se muestra incompleto.</p>';
+  } else if (r.estado === 'anulado') {
+    h = '<div class="estado anu"><div class="ico">!</div><div><b>Certificado anulado</b><span>N.º ' + esc(r.numero) + '</span></div></div>' +
+      '<div class="ficha">Este certificado existió pero fue anulado por el instructor, así que ya no tiene validez.</div>';
+  } else {
+    h = '<div class="estado mal"><div class="ico">!</div><div><b>No encontramos este certificado</b><span>' + (r.numero ? 'N.º ' + esc(r.numero) : 'Falta el número') + '</span></div></div>' +
+      '<div class="ficha"><p style="margin:0 0 8px">El número no figura en el registro de Salvarte.</p><p style="margin:0;color:#57534E">Si creés que es un error, consultá directamente con el instructor.</p></div>';
+  }
+  if (r.estado !== 'valido' && r.whatsapp) h += '<a class="btn-g" href="https://wa.me/' + esc(r.whatsapp) + '?text=' + encodeURIComponent('Hola Ángel, quiero consultar por el certificado ' + (r.numero || '')) + '" target="_blank" rel="noopener">💬 Consultar por WhatsApp</a>';
+  document.getElementById('c').innerHTML = h;
+}
+if (!window.API_URL || API_URL.indexOf('https://script.google.com/') !== 0) document.getElementById('c').innerHTML = '<div class="ficha">La verificación no está disponible en este momento.</div>';
+else fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'verificarCertificado', args: [n] }) })
+  .then(function (r) { return r.json(); })
+  .then(function (res) { if (!res.ok) throw new Error(res.error); mostrar(res.data); })
+  .catch(function () { document.getElementById('c').innerHTML = '<div class="ficha">No se pudo verificar ahora. Revisá tu conexión y volvé a intentar.</div>'; });
+</script>
+</body>
+</html>
