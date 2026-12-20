@@ -55,9 +55,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.5}
 aside{width:200px;flex-shrink:0;background:var(--negro);color:#fff;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 aside .marca{justify-content:flex-start;color:#fff;margin:2px 6px 20px;gap:10px}
 aside .marca svg{color:var(--coral)}
-nav a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;color:#E7E5E4;text-decoration:none;margin-bottom:2px;cursor:pointer}
-nav a:hover{background:rgba(255,255,255,.07)}
-nav a.on{background:var(--rojo);color:#fff;font-weight:600}
+#nav a{display:flex;justify-content:flex-start;gap:4px;align-items:center;padding:9px 10px;border-radius:8px;color:#E7E5E4;text-decoration:none;margin-bottom:2px;cursor:pointer}
+#nav a:hover{background:rgba(255,255,255,.07)}
+#nav a.on{background:var(--rojo);color:#fff;font-weight:600}
 nav a .pronto{font-size:10px;color:var(--gris2);border:1px solid #44403C;border-radius:20px;padding:1px 6px}
 nav a.off{color:#A8A29E}
 .quien{margin-top:auto;border-top:1px solid #44403C;padding:12px 6px 0;font-size:12px;color:#D6D3D1;line-height:1.5}
@@ -76,6 +76,8 @@ main{flex:1;min-width:0;padding:22px 26px 60px}
 .stat .n{font-size:26px;font-weight:700;margin-top:4px}
 .stat.alerta{background:#FEF3F2;border-color:#FECDCA}
 .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.cols > div{min-width:0}
+.aviso-nuevo{overflow-wrap:anywhere}
 .tabla{width:100%;border-collapse:collapse}
 .tabla th{background:#FAF8F6;text-align:left;font-size:12px;color:var(--gris);font-weight:600;padding:8px;border-bottom:1px solid var(--borde)}
 .tabla td{padding:9px 8px;border-bottom:1px solid #F0EBE7;vertical-align:middle}
@@ -109,6 +111,27 @@ button.chip{cursor:pointer}
 .linkbox{display:flex;gap:8px;align-items:center}
 .linkbox input{font-family:ui-monospace,monospace;font-size:12px;background:#FAF8F6}
 .pie{color:var(--gris2);font-size:11.5px;margin-top:18px}
+#subnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+#subnav:empty{display:none}
+#subnav a{padding:7px 14px;border-radius:20px;background:#fff;border:1px solid var(--borde);font-size:13.5px;font-weight:600;color:var(--negro);cursor:pointer;text-decoration:none}
+#subnav a.on{background:var(--negro);color:#fff;border-color:var(--negro)}
+#nav a .i{display:inline-block;width:24px;text-align:center;margin-right:4px}
+#tabbar{display:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 18px}
+.tile{border-radius:14px;padding:15px 16px;color:#fff;cursor:pointer;min-height:98px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border:0;text-align:left;font:inherit}
+.tile .i{font-size:21px;line-height:1}.tile b{font-size:15.5px;display:block}.tile small{opacity:.85;font-size:12.5px;display:block;margin-top:2px}
+.tile:active{transform:scale(.98)}
+.ficha-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ficha-acc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.ficha-acc .btn{font-size:13px}
+.etq{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--rojo);font-weight:700;margin-bottom:2px}
+.cmp-txt{width:100%;min-height:170px;font-size:14px;line-height:1.5;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;resize:vertical}
+.cmp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cmp-btns .btn{justify-content:center}
+.btn.wa{background:#25D366;border-color:#25D366;color:#fff}
+.res-persona{border:1px solid var(--borde);background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.res-persona .cur{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.res-persona .cur a{font-size:12px;padding:4px 10px;border-radius:16px;background:var(--fondo);border:1px solid var(--borde);cursor:pointer;color:var(--negro);text-decoration:none}
 .tels{display:flex;gap:6px;margin-top:6px;max-width:420px}
 .tels div{flex:1;border-radius:8px;padding:7px 9px;color:#fff;background:#2E2926;font-size:11px;line-height:1.3}
 .tels div.r{background:#B42318}
@@ -198,13 +221,24 @@ iframe.visor{width:100%;height:70vh;border:1px solid var(--borde);border-radius:
 .menu-fila{position:relative}
 /* ---------- Celular ---------- */
 @media (max-width:860px){
+  aside{display:none!important}
+  #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borde);z-index:35;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  #tabbar a{flex:1;display:block;text-align:center;font-size:11px;font-weight:600;color:var(--gris);cursor:pointer;text-decoration:none;padding:0;background:none}
+  #tabbar a .i{display:block;font-size:19px;line-height:1.25;color:var(--negro)}
+  #tabbar a.on,#tabbar a.on .i{color:var(--rojo)}
+  #toast{bottom:84px}
+  .cerrar-cel{bottom:64px}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{min-height:88px;padding:13px}
+  #subnav{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 14px;padding:0 12px}
+  #subnav a{white-space:nowrap}
   aside{position:fixed;left:-230px;z-index:40;transition:left .2s;width:220px}
   aside.abierto{left:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
   .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--negro);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:30}
   .topbar .marca{color:#fff;font-size:16px}.topbar .marca svg{color:var(--coral)}
   .topbar button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
   #vApp{display:block}
-  main{padding:14px 12px 60px}
+  main{padding:14px 12px 96px}
   .stats{grid-template-columns:1fr 1fr}
   .cols,.grid2,.grid3{grid-template-columns:1fr !important}
   .cab h1{font-size:19px}
@@ -256,7 +290,7 @@ iframe.visor{width:100%;height:70vh;border:1px solid var(--borde);border-radius:
 <!-- ============ SISTEMA ============ -->
 <div id="vApp" class="hidden">
   <div class="topbar">
-    <button onclick="menu(true)" aria-label="Menú">☰</button>
+    <span style="width:22px"></span>
     <div class="marca"><svg class="mono" width="14" height="24" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#F97066" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#FFF9F5" stroke-width="28" stroke-linecap="round"/></svg>Salvarte</div>
     <span style="width:22px"></span>
   </div>
@@ -265,7 +299,8 @@ iframe.visor{width:100%;height:70vh;border:1px solid var(--borde);border-radius:
     <nav id="nav"></nav>
     <div class="quien"><span id="qNombre"></span><br><span id="qRol"></span> · <a onclick="cerrarSesion()">Salir</a></div>
   </aside>
-  <main id="main"></main>
+  <main id="mainWrap"><div id="subnav"></div><div id="main"></div></main>
+  <nav id="tabbar"></nav>
 </div>
 
 <div id="modal" class="modal hidden" onclick="if(event.target===this)cerrarModal()"><div class="modal-box" id="modalBox"></div></div>
@@ -278,17 +313,22 @@ var S = { token: null, usuario: '', nombre: '', rol: '', urlForm: '', urlSistema
 var LOGO = '<svg class="mono" width="15" height="26" viewBox="40 2 120 204" aria-hidden="true"><path d="M142 62A42 42 0 1 0 100 104" fill="none" stroke="#F97066" stroke-width="28" stroke-linecap="round"/><path d="M100 104A42 42 0 1 1 58 146" fill="none" stroke="#FFF9F5" stroke-width="28" stroke-linecap="round"/></svg>';
 
 var MENU = [
-  { id: 'inicio', t: 'Inicio' },
-  { id: 'cursos', t: 'Cursos', admin: true },
-  { id: 'agenda', t: 'Agenda' },
-  { id: 'inscriptos', t: 'Inscriptos' },
-  { id: 'aces', t: 'ACES', admin: true },
-  { id: 'instituciones', t: 'Instituciones', admin: true },
-  { id: 'mails', t: 'Mails', admin: true },
-  { id: 'documentos', t: 'Documentos', admin: true },
-  { id: 'pagos', t: 'Pagos', admin: true },
-  { id: 'config', t: 'Configuración' }
+  { id: 'inicio', t: 'Inicio', i: '⌂' },
+  { id: 'cursos', t: 'Cursos', i: '▦' },
+  { id: 'personas', t: 'Personas', i: '👥', admin: true },
+  { id: 'plata', t: 'Plata', i: '$', admin: true },
+  { id: 'mas', t: 'Más', i: '⋯' }
 ];
+// Cada opción del menú agrupa varias pantallas (las pestañas de arriba)
+var SUBNAV = {
+  inicio: [['inicio', 'Inicio']],
+  cursos: [['cursos', 'Fechas y cursos', 1], ['inscriptos', 'Ficha del curso'], ['agenda', 'Agenda']],
+  personas: [['personas', 'Buscar persona', 1], ['instituciones', 'Instituciones', 1]],
+  plata: [['pagos', 'Pagos', 1], ['presupuestos', 'Presupuestos', 1]],
+  mas: [['mas', 'Todo'], ['aces', 'ACES', 1], ['documentos', 'Documentos', 1], ['mails', 'Mails', 1], ['config', 'Configuración']]
+};
+function grupoDe(p) { for (var k in SUBNAV) if (SUBNAV[k].some(function (x) { return x[0] === p; })) return k; return 'inicio'; }
+function subnavPermitida(k) { return (SUBNAV[k] || []).filter(function (x) { return !x[2] || S.rol === 'Administrador'; }); }
 
 // ================= Utilidades =================
 function $(id) { return document.getElementById(id); }
@@ -375,7 +415,7 @@ function leerToken() { try { return localStorage.getItem('salvarte_t'); } catch 
 function guardarPerfil() { try { localStorage.setItem('salvarte_perfil', JSON.stringify({ usuario: S.usuario, nombre: S.nombre, rol: S.rol, urlForm: S.urlForm, urlSistema: S.urlSistema, version: S.version })); } catch (e) { } }
 
 function chipPago(v) { return '<span class="chip ' + ({ 'Pagó': 'c-verde', 'Seña': 'c-amarillo' }[v] || 'c-rojo') + '">' + esc(v || 'Debe') + '</span>'; }
-function chipOrigen(v) { return '<span class="chip ' + ({ Mail: 'c-verde', Link: 'c-azul', QR: 'c-violeta', 'Institución': 'c-naranja' }[v] || 'c-gris') + '">' + esc(v || '—') + '</span>'; }
+function chipOrigen(v) { return '<span class="chip ' + ({ Mail: 'c-verde', Link: 'c-azul', QR: 'c-violeta', 'Institución': 'c-naranja', WhatsApp: 'c-verde' }[v] || 'c-gris') + '">' + esc(v || '—') + '</span>'; }
 function chipEstado(v) { return '<span class="chip ' + ({ Confirmado: 'c-verde', Completo: 'c-azul', Abierto: 'c-amarillo', Cancelado: 'c-rojo', Cerrado: 'c-gris', Realizado: 'c-gris' }[v] || 'c-gris') + '">' + esc(v) + '</span>'; }
 function claseCat(c) { return { 'Emergencias y RCP': 'c-rojo', 'Prevención': 'c-azul', 'Escuelas': 'c-verde' }[c] || 'c-gris'; }
 
@@ -457,20 +497,24 @@ function finSesion(msg) {
 
 // ================= Navegación =================
 function armarMenu() {
-  $('nav').innerHTML = MENU.filter(function (m) { return S.rol === 'Administrador' || !m.admin; }).map(function (m) {
-    return '<a id="nav_' + m.id + '" class="' + (m.pronto ? 'off' : '') + '" onclick="ir(\'' + m.id + '\')">' + esc(m.t) + (m.pronto ? '<span class="pronto">pronto</span>' : '') + '</a>';
-  }).join('');
+  var items = MENU.filter(function (m) { return (S.rol === 'Administrador' || !m.admin) && subnavPermitida(m.id).length; });
+  $('nav').innerHTML = items.map(function (m) { return '<a id="nav_' + m.id + '" onclick="irGrupo(\'' + m.id + '\')"><span class="i">' + m.i + '</span>' + esc(m.t) + '</a>'; }).join('');
+  $('tabbar').innerHTML = items.map(function (m) { return '<a id="tab_' + m.id + '" onclick="irGrupo(\'' + m.id + '\')"><span class="i">' + m.i + '</span>' + esc(m.t) + '</a>'; }).join('');
 }
+function irGrupo(k) { var x = subnavPermitida(k)[0]; ir(x ? x[0] : 'inicio'); }
 
 function ir(p, extra) {
   S.pantalla = p; menu(false);
-  Array.prototype.forEach.call(document.querySelectorAll('nav a'), function (a) { a.classList.toggle('on', a.id === 'nav_' + p); });
+  var grupo = grupoDe(p);
+  Array.prototype.forEach.call(document.querySelectorAll('#nav a,#tabbar a'), function (a) { a.classList.toggle('on', a.id === 'nav_' + grupo || a.id === 'tab_' + grupo); });
+  var sub = subnavPermitida(grupo);
+  $('subnav').innerHTML = sub.length > 1 ? sub.map(function (x) { return '<a class="' + (x[0] === p ? 'on' : '') + '" onclick="ir(\'' + x[0] + '\')">' + esc(x[1]) + '</a>'; }).join('') : '';
   $('main').innerHTML = '<div class="cargando">Cargando…</div>';
   window.scrollTo(0, 0);
   S.claveActual = p;
   var m = MENU.find(function (x) { return x.id === p; });
   if (m && m.pronto) return pantallaPronto(m);
-  ({ inicio: verInicio, cursos: verCursos, agenda: verAgenda, inscriptos: verInscriptos, aces: verAces, instituciones: verInstituciones, documentos: verDocumentos, pagos: verPagos, mails: verMails, config: verConfig }[p] || verInicio)(extra);
+  ({ inicio: verInicio, cursos: verCursos, agenda: verAgenda, inscriptos: verInscriptos, aces: verAces, instituciones: verInstituciones, documentos: verDocumentos, pagos: verPagos, mails: verMails, config: verConfig, personas: verPersonas, presupuestos: function () { verDocumentos({ tab: 'presupuesto' }); }, mas: verMas }[p] || verInicio)(extra);
 }
 
 function pantallaPronto(m) {
@@ -483,9 +527,15 @@ function verInicio() {
   cargar('inicio', function () { return api('inicioDatos'); }, function (d) {
     S.datos.inicio = d;
     if (d.rol !== 'Administrador') return inicioInstructor(d);
-    var h = '<div class="cab"><div><h1>' + saludo() + ', ' + esc(primerNombre()) + '</h1></div><div class="acciones">' +
-      '<button class="btn" onclick="inscribirDesdeInicio()">+ Inscribir persona</button>' +
-      '<button class="btn rojo" onclick="ir(\'cursos\',{nuevaFecha:true})">+ Nueva fecha de curso</button></div></div>';
+    var h = '<div class="cab"><div><h1>' + saludo() + ', ' + esc(primerNombre()) + '</h1><div class="bajada">¿Qué querés hacer?</div></div></div>';
+    h += '<div class="tiles">' + [
+      ['#B42318', '＋', 'Nuevo curso', 'Fecha, lugar y cupo', "ir('cursos',{nuevaFecha:true})"],
+      ['#8A1A12', '📤', 'Compartir cursos', 'Mensaje listo para WhatsApp', 'compartirTodos()'],
+      ['#2E2926', '👤', 'Anotar a alguien', 'Elegís el curso y listo', 'inscribirDesdeInicio()'],
+      ['#1C1917', '💳', 'Registrar un pago', 'Seña o pago total', "ir('pagos')"],
+      ['#44403C', '✓', 'Cerrar un curso', 'Asistencia y aprobados', 'elegirFechaCerrar()'],
+      ['#6B625D', '▤', 'Documentos', 'Certificados, listas y guías', "ir('documentos')"]
+    ].map(function (t) { return '<button class="tile" style="background:' + t[0] + '" onclick="' + t[4] + '"><span class="i">' + t[1] + '</span><span><b>' + t[2] + '</b><small>' + t[3] + '</small></span></button>'; }).join('') + '</div>';
     h += '<div class="stats">' +
       stat('Cursos este mes', d.stats.cursosMes) + stat('Inscriptos confirmados', d.stats.confirmados) +
       stat('Pagos pendientes', d.stats.pagosPend, d.stats.pagosPend > 0) + stat('Certificados por emitir', d.stats.certPorEmitir) + '</div>';
@@ -514,6 +564,16 @@ function tablaProximos(lista) {
     return '<tr class="clic" onclick="ir(\'inscriptos\',\'' + f.id + '\')"><td style="white-space:nowrap">' + esc(f.fechaCorta) + ' · ' + esc(f.hIni) + '</td><td>' + esc(f.curso) + '</td><td>' + esc(f.institucion || f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + (f.espera ? ' <span class="chip c-gris">+' + f.espera + ' espera</span>' : '') + '</td><td>' + chipEstado(f.estado) + '</td></tr>';
   }).join('') + '</table></div>';
 }
+function elegirFechaCerrar() {
+  api('cursosListar').then(function (d) {
+    var hoy = hoyStr();
+    var f = d.fechas.filter(function (x) { return x.dia <= hoy && x.estadoGuardado !== 'Cerrado' && x.estadoGuardado !== 'Cancelado'; }).slice(0, 15);
+    if (!f.length) { toast('No hay cursos dados para cerrar'); return; }
+    abrirModal('<h3>Cerrar un curso</h3><label>¿Qué curso?</label><select id="mFecha">' + f.map(function (x) { return '<option value="' + x.id + '">' + esc(x.cursoCorto + ' · ' + x.fechaCorta + ' ' + x.hIni + (x.institucion ? ' · ' + x.institucion : '')) + '</option>'; }).join('') + '</select>' +
+      '<p class="pie">Se abre la ficha del curso: marcá quién asistió y tocá «Cerrar curso y aprobar».</p>' +
+      '<div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn rojo" onclick="var v=$(\'mFecha\').value;cerrarModal();ir(\'inscriptos\',v)">Abrir la ficha</button></div>');
+  }).catch(fallo);
+}
 function accionHacer(i) { var x = S.datos.inicio.paraHacer[i]; if (x.pantalla) ir(x.pantalla, x.fechaId || ''); else if (x.fechaId) ir('inscriptos', x.fechaId); }
 function marcarAvisos() { api('avisosMarcarLeidos').then(function () { verInicio(); }).catch(fallo); }
 function inscribirDesdeInicio() {
@@ -531,6 +591,46 @@ function inicioInstructor(d) {
   $('main').innerHTML = h;
 }
 
+// ================= PERSONAS =================
+function verPersonas() {
+  $('main').innerHTML = '<div class="cab"><div><h1>Buscar persona</h1><div class="bajada">Por nombre, apellido, DNI, mail o teléfono. Ves sus cursos, pagos y certificados.</div></div><div class="acciones"><button class="btn rojo" onclick="inscribirDesdeInicio()">+ Anotar a alguien</button></div></div>' +
+    '<div class="card"><input type="search" id="pQ" placeholder="Ej.: González, 30111222 o maria@…" style="width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;background:#fff" oninput="buscarPersonas()" autocomplete="off"></div><div id="pRes"><p class="vacio">Escribí al menos 2 letras o 3 números.</p></div>';
+  setTimeout(function () { if ($('pQ')) { if (S.pQ) { $('pQ').value = S.pQ; buscarPersonas(); } $('pQ').focus(); } }, 0);
+}
+function buscarPersonas() {
+  var q = $('pQ').value.trim(); S.pQ = q;
+  clearTimeout(S._pT);
+  if (q.length < 2) { $('pRes').innerHTML = '<p class="vacio">Escribí al menos 2 letras o 3 números.</p>'; return; }
+  S._pT = setTimeout(function () {
+    $('pRes').innerHTML = '<p class="vacio">Buscando…</p>';
+    api('personasBuscar', q).then(function (r) {
+      if (!$('pRes') || $('pQ').value.trim() !== q) return;
+      $('pRes').innerHTML = r.length ? r.map(function (p) {
+        var wa = String(p.whatsapp || '').replace(/\D/g, '');
+        return '<div class="res-persona"><b>' + esc(p.nombre) + '</b> <span style="color:var(--gris);font-size:13px">· DNI ' + esc(p.dni) + (p.institucion ? ' · ' + esc(p.institucion) : '') + '</span>' +
+          '<div style="font-size:13px;color:var(--gris);margin-top:3px">' + esc(p.mail || 'sin mail') + (wa ? ' · <a href="https://wa.me/' + (wa.length <= 10 ? '549' + wa : wa) + '" target="_blank">WhatsApp ' + esc(p.whatsapp) + '</a>' : '') + '</div>' +
+          '<div class="cur">' + (p.cursos.length ? p.cursos.map(function (c) { return '<a onclick="ir(\'inscriptos\',\'' + c.fechaId + '\')">' + esc(c.curso + ' · ' + c.fecha) + ' · ' + esc(c.estado === 'Confirmada' ? c.pago : c.estado) + (c.evaluacion ? ' · ' + esc(c.evaluacion) : '') + '</a>'; }).join('') : '<span style="font-size:12.5px;color:var(--gris)">Sin cursos</span>') + '</div></div>';
+      }).join('') : '<p class="vacio">No encontré a nadie con eso.</p>';
+    }).catch(fallo);
+  }, 300);
+}
+
+// ================= MÁS =================
+function verMas() {
+  var adm = S.rol === 'Administrador';
+  var t = [
+    adm && ['#B42318', '🎓', 'ACES', 'Pasar aprobados a ACES', "ir('aces')"],
+    adm && ['#8A1A12', '▤', 'Documentos', 'Certificados, listas, guías y folletos', "ir('documentos')"],
+    adm && ['#2E2926', '✉', 'Mails', 'Enviar y ver plantillas', "ir('mails')"],
+    ['#44403C', '📅', 'Agenda', 'Calendario de cursos', "ir('agenda')"],
+    adm && ['#1C1917', '📤', 'Compartir mis cursos', 'Mensaje con todas las fechas', 'compartirTodos()'],
+    ['#6B625D', '⚙', 'Configuración', 'Tus datos, firma, localidades, guías', "ir('config')"]
+  ].filter(Boolean);
+  $('main').innerHTML = '<div class="cab"><div><h1>Más</h1><div class="bajada">Lo que usás de vez en cuando.</div></div></div><div class="tiles">' +
+    t.map(function (x) { return '<button class="tile" style="background:' + x[0] + '" onclick="' + x[4] + '"><span class="i">' + x[1] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>'; }).join('') + '</div>' +
+    '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>' + esc(S.nombre) + '</b><div style="font-size:12.5px;color:var(--gris)">' + esc(S.rol) + ' · ' + esc(S.version || '') + '</div></div><button class="btn" onclick="cerrarSesion()">Salir</button></div>';
+}
+
 // ================= CURSOS Y FECHAS =================
 function verCursos(extra) {
   cargar('cursos', function () { return api('cursosListar'); }, function (d) {
@@ -540,15 +640,17 @@ function verCursos(extra) {
       d.cursos.map(function (c, i) {
         return '<tr class="clic" onclick="modalCurso(' + i + ')"' + (c.activo ? '' : ' style="opacity:.5"') + '><td><b>' + esc(c.nombre) + '</b> <span class="chip ' + claseCat(c.categoria) + '" style="font-size:10px">' + esc(c.categoria) + '</span></td><td>' + esc(c.publico) + '</td><td>' + (c.duracion !== '' ? esc(c.duracion) + ' h' : '<span style="color:var(--gris2)">[horas]</span>') + '</td><td>' + (c.precio !== '' ? esc(c.precioTxt) : '<span style="color:var(--gris2)">[precio]</span>') + '</td><td>' + esc(c.material) + '</td><td><span class="chip ' + (c.certificado === 'ACES' ? 'c-verde' : 'c-violeta') + '">' + esc(c.certificado) + '</span></td><td>' + (c.proxima ? esc(c.proxima) : '<span class="chip c-gris">Sin fecha</span>') + '</td></tr>';
       }).join('') + '</table></div>';
+    var fechasCard = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">Fechas de curso</h2><button class="btn chico" onclick="compartirTodos()">📤 Compartir todos</button></div><p style="margin:0 0 8px;font-size:12.5px;color:var(--gris)">Tocá una fecha para abrir su ficha: inscriptos, pagos, guías, ACES y cerrar curso.</p>' + tablaFechas(d.fechas) + '</div>';
+    h = h.replace('<div class="cab">', fechasCard + '<div class="cab">');
     h += '<div class="cols"><div class="card" id="cardFecha">' + formFecha(null) + '</div>' +
       '<div class="card"><h2>Al guardar la fecha</h2><ol class="pasos">' +
       '<li><span class="num">1</span>Se crea la planilla de inscriptos de esa fecha</li>' +
       '<li><span class="num">2</span>Queda el link de inscripción para compartir</li>' +
       '<li><span class="num">3</span>El recordatorio 48 h antes se programa solo</li><li><span class="num">4</span>Aparece en tu Google Calendar</li></ol>' +
       '<p class="pie" style="margin-top:6px">Si la fecha es para una institución (por ejemplo, una escuela), desmarcá «Mostrar en el formulario público» y compartí el link de esa fecha solo con ellos.</p></div></div>';
-    h += '<div class="card"><h2>Fechas de curso</h2>' + tablaFechas(d.fechas) + '</div>';
     $('main').innerHTML = h;
     if (extra && extra.nuevaFecha) $('cardFecha').scrollIntoView({ behavior: 'smooth' });
+    if (extra && extra.editar) { var k = d.fechas.findIndex(function (x) { return x.id === extra.editar; }); if (k >= 0) editarFecha(k); }
   });
 }
 
@@ -665,10 +767,64 @@ function cancelarEdicionFecha() { $('cardFecha').innerHTML = formFecha(null); }
 function tablaFechas(fechas) {
   if (!fechas.length) return '<p class="vacio">Todavía no hay fechas.</p>';
   return '<div class="scroll"><table class="tabla"><tr><th>Fecha</th><th>Curso</th><th>Lugar</th><th>Cupo</th><th>Estado</th><th></th></tr>' + fechas.map(function (f, i) {
-    return '<tr' + (f.pasada ? ' style="opacity:.6"' : '') + '><td style="white-space:nowrap">' + esc(f.fechaCorta) + '<div style="font-size:11.5px;color:var(--gris)">' + esc(f.horario) + '</div></td><td>' + esc(f.curso) + (f.publica ? '' : ' <span class="chip c-gris" title="No se muestra en el formulario público">privada</span>') + '</td><td>' + esc(f.institucion ? f.institucion + ' · ' + f.lugar : f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + '</td><td>' + chipEstado(f.estado) + '</td>' +
-      '<td style="white-space:nowrap;text-align:right"><button class="btn chico" onclick="ir(\'inscriptos\',\'' + f.id + '\')">Inscriptos</button> <button class="btn chico" onclick="modalLink(\'' + f.id + '\')">Link</button> <button class="btn chico" onclick="editarFecha(' + i + ')">Editar</button> <button class="btn chico" onclick="borrarFecha(\'' + f.id + '\',' + f.ocupados + ')" title="Eliminar">🗑</button></td></tr>';
+    return '<tr class="clic" onclick="ir(\'inscriptos\',\'' + f.id + '\')"' + (f.pasada ? ' style="opacity:.6"' : '') + '><td style="white-space:nowrap">' + esc(f.fechaCorta) + '<div style="font-size:11.5px;color:var(--gris)">' + esc(f.horario) + '</div></td><td>' + esc(f.curso) + (f.publica ? '' : ' <span class="chip c-gris" title="No se muestra en el formulario público">privada</span>') + '</td><td>' + esc(f.institucion ? f.institucion + ' · ' + f.lugar : f.lugar) + '</td><td>' + f.ocupados + '/' + f.cupo + '</td><td>' + chipEstado(f.estado) + '</td>' +
+      '<td style="white-space:nowrap;text-align:right" onclick="event.stopPropagation()"><button class="btn chico" onclick="compartirFecha(\'' + f.id + '\')">📤 Compartir</button> <button class="btn chico" onclick="editarFecha(' + i + ')">Editar</button> <button class="btn chico" onclick="borrarFecha(\'' + f.id + '\',' + f.ocupados + ')" title="Eliminar">🗑</button></td></tr>';
   }).join('') + '</table></div>';
 }
+
+// ================= COMPARTIR =================
+function mayus1(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+var DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function fechaLinda(dia) { var p = String(dia || '').split('-'); if (p.length !== 3) return ''; var d = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS_L[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES_L[d.getMonth()]; }
+function textoFecha(f, origen) {
+  var l = ['🩺 *' + f.curso + '*', '📅 ' + mayus1(fechaLinda(f.dia) || f.fechaCorta) + ' · ' + f.horario + ' h'];
+  if (f.modalidad && f.modalidad !== 'Presencial') l.push('💻 ' + f.modalidad);
+  if (f.lugar || f.localidad) l.push('📍 ' + [f.lugar, (f.localidad || '').split(',')[0]].filter(String).join(', '));
+  l.push('💳 ' + (f.precioTxt && f.precioTxt !== 'a confirmar' ? f.precioTxt + ' · ' : '') + 'Certificado ' + (f.certificado === 'Salvarte' ? 'Salvarte' : 'ACES (internacional)'));
+  if (f.libres > 0 && f.libres <= 8) l.push('⏳ Quedan ' + f.libres + (f.libres === 1 ? ' lugar.' : ' lugares.'));
+  if (f.libres === 0) l.push('Cupo completo: anotate en la lista de espera.');
+  l.push('', '👉 Inscribite acá: ' + linkForm(f.id, origen || 'wa'));
+  l.push('', 'Salvarte · Enf. Ángel Melideo');
+  return l.join('\n');
+}
+function buscarFecha(id) {
+  var listas = [(S.datos.insc && S.datos.insc.fecha) ? [S.datos.insc.fecha] : [], (S.datos.cursos && S.datos.cursos.fechas) || [], (CACHE.cursos && CACHE.cursos.fechas) || []];
+  for (var k = 0; k < listas.length; k++) { var f = listas[k].find(function (x) { return x.id === id; }); if (f) return Promise.resolve(f); }
+  return api('cursosListar').then(function (d) { S.datos.cursos = d; return d.fechas.find(function (x) { return x.id === id; }); });
+}
+function compartirFecha(id) {
+  if (!S.urlForm) { toast('Todavía no hay link del formulario. Volvé a entrar al sistema desde GitHub.', true); return; }
+  buscarFecha(id).then(function (f) {
+    if (!f) { toast('No encuentro esa fecha', true); return; }
+    modalCompartir('Compartir este curso', textoFecha(f), f.id);
+  }).catch(fallo);
+}
+function compartirTodos() {
+  if (!S.urlForm) { toast('Todavía no hay link del formulario. Volvé a entrar al sistema desde GitHub.', true); return; }
+  api('cursosListar').then(function (d) {
+    S.datos.cursos = d;
+    var f = d.fechas.filter(function (x) { return !x.pasada && x.publica && ['Abierto', 'Confirmado'].indexOf(x.estado) >= 0; }).sort(function (a, b) { return a.ts - b.ts; }).slice(0, 12);
+    if (!f.length) { toast('No hay cursos abiertos para compartir', true); return; }
+    var t = ['📣 *Próximos cursos · Salvarte*', ''].concat(f.map(function (x) { return '• *' + x.curso + '* — ' + mayus1(x.fechaCorta) + ' · ' + x.hIni + (x.lugar || x.localidad ? ' · ' + [x.lugar, (x.localidad || '').split(',')[0]].filter(String).join(', ') : '') + (x.libres === 0 ? ' (completo)' : ''); }));
+    t.push('', '👉 Elegí tu curso e inscribite acá: ' + linkForm('', 'wa'), '', 'Primeros auxilios, RCP y DEA · Enf. Ángel Melideo');
+    modalCompartir('Compartir mis cursos', t.join('\n'), '');
+  }).catch(fallo);
+}
+function modalCompartir(titulo, texto, fid) {
+  var puede = !!navigator.share;
+  abrirModal('<h3>' + esc(titulo) + '</h3><p style="margin:0 0 8px;font-size:13px;color:var(--gris)">Este es el mensaje. Podés cambiarlo antes de mandarlo.</p>' +
+    '<textarea id="cmpTxt" class="cmp-txt">' + esc(texto) + '</textarea>' +
+    '<div class="cmp-btns">' + (puede ? '<button class="btn rojo" onclick="compartirNativo()">📤 Compartir…</button>' : '') +
+    '<button class="btn wa" onclick="compartirWa()">WhatsApp</button><button class="btn" onclick="copiar($(\'cmpTxt\').value)">📋 Copiar mensaje</button>' +
+    '<button class="btn" onclick="verFolleto(\'' + (fid || '') + '\')">▦ QR / folleto</button></div>' +
+    '<p class="pie">«Compartir…» abre el menú de tu celular o tu Mac: WhatsApp, Instagram, Mail, Mensajes. Al mandar el link aparece una tarjeta con tu logo.' + (fid ? ' <a onclick="modalLink(\'' + fid + '\')" style="cursor:pointer">Otros links (grupo, QR)</a>' : '') + '</p>' +
+    '<div class="modal-pie"><button class="btn" onclick="cerrarModal()">Cerrar</button></div>');
+}
+function compartirNativo() {
+  var t = $('cmpTxt').value;
+  navigator.share({ text: t }).catch(function (e) { if (e && e.name !== 'AbortError') copiar(t); });
+}
+function compartirWa() { window.open('https://wa.me/?text=' + encodeURIComponent($('cmpTxt').value), '_blank'); }
 
 function modalLink(fechaId) {
   if (!S.urlForm) { toast('Todavía no hay link del formulario. Volvé a ingresar al sistema desde GitHub.', true); return; }
@@ -718,13 +874,22 @@ function verInscriptos(fechaId) {
     }
     var f = d.fecha;
     if (S.selFecha !== f.id) { S.sel = {}; S.selFecha = f.id; }
-    var h = '<div class="selfecha"><select onchange="ir(\'inscriptos\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
-    h += '<div class="cab"><div><h1>' + esc(f.curso) + '</h1><div class="bajada">' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.institucion ? f.institucion + ' · ' : '') + (f.lugar || 'lugar a confirmar')) + ' · ' + f.ocupados + ' de ' + f.cupo + ' lugares' + (f.espera ? ' · ' + f.espera + ' en espera' : '') + ' · Certificado ' + esc(f.certificado) + '</div></div>';
+    var h = '<div class="selfecha" style="margin-bottom:10px"><select onchange="ir(\'inscriptos\',this.value)">' + d.opciones.map(function (o) { return '<option value="' + o.id + '"' + (o.id === f.id ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></div>';
     var puedeCerrar = f.estadoGuardado !== 'Cerrado' && f.estadoGuardado !== 'Cancelado' && f.dia <= hoyStr();
-    h += '<div class="acciones">' + (esAdmin ? '<button class="btn" onclick="modalLink(\'' + f.id + '\')">Link de inscripción</button><button class="btn" onclick="exportarInscriptos()">Exportar</button><button class="btn" onclick="ir(\'mails\',{tab:\'enviar\',fechaId:\'' + f.id + '\'})">Enviar mail</button>' : '') +
-      '<button class="btn" id="btnAsis" onclick="bajarAsistencia(\'' + f.id + '\')">Lista de asistencia</button>' + (puedeCerrar ? '<button class="btn" onclick="cerrarCursoUI()">Cerrar curso y aprobar</button>' : (f.estadoGuardado === 'Cerrado' ? '<span class="chip c-gris" style="align-self:center">Curso cerrado</span>' : '')) +
-      (esAdmin ? '<button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Inscribir</button>' : '') + '</div>';
-    h += '</div>';
+    var confA = d.filas.filter(function (x) { return x.estado === 'Confirmada'; });
+    var deben = confA.filter(function (x) { return x.pago !== 'Pagó' && x.formaPago !== 'Lo paga la institución'; }).length;
+    var guias = confA.filter(function (x) { return x.guia; }).length;
+    h += '<div class="card" style="margin-bottom:14px"><div class="etq">Ficha del curso</div><h1 style="margin:0 0 2px">' + esc(f.curso) + '</h1><div class="bajada">' + esc(f.fechaCorta + ' · ' + f.horario + ' · ' + (f.institucion ? f.institucion + ' · ' : '') + (f.lugar || 'lugar a confirmar')) + '</div>' +
+      '<div class="ficha-chips"><span class="chip ' + (f.libres ? 'c-verde' : 'c-rojo') + '">' + f.ocupados + ' de ' + f.cupo + ' lugares</span>' + (f.espera ? '<span class="chip c-gris">' + f.espera + ' en espera</span>' : '') +
+      (esAdmin ? (deben ? '<span class="chip c-rojo">' + deben + (deben === 1 ? ' debe' : ' deben') + '</span>' : (confA.length ? '<span class="chip c-verde">todos pagaron</span>' : '')) : '') +
+      (f.localidad ? '<span class="chip c-gris">📍 ' + esc(f.localidad) + '</span>' : (esAdmin ? '<span class="chip c-rojo">sin localidad</span>' : '')) +
+      (esAdmin && confA.length ? '<span class="chip c-gris">guías ' + guias + '/' + confA.length + '</span>' : '') + '<span class="chip ' + (f.certificado === 'ACES' ? 'c-verde' : 'c-violeta') + '">Certificado ' + esc(f.certificado) + '</span>' + (f.estadoGuardado === 'Cerrado' ? '<span class="chip c-gris">Curso cerrado</span>' : '') + '</div>' +
+      '<div class="ficha-acc" style="margin-top:12px">' + (esAdmin ? '<button class="btn rojo" onclick="modalInscribir(\'' + f.id + '\')">+ Anotar</button><button class="btn" onclick="compartirFecha(\'' + f.id + '\')">📤 Compartir</button><button class="btn" onclick="ir(\'cursos\',{editar:\'' + f.id + '\'})">✎ Editar fecha</button>' : '') +
+      (puedeCerrar ? '<button class="btn' + (esAdmin ? '' : ' rojo') + '" onclick="cerrarCursoUI()">✓ Cerrar curso y aprobar</button>' : '') + '</div>' +
+      '<div class="ficha-acc" style="margin:0"><button class="btn chico" id="btnAsis" onclick="bajarAsistencia(\'' + f.id + '\')">Lista de asistencia</button>' +
+      (esAdmin ? '<button class="btn chico" onclick="ir(\'documentos\',{tab:\'guias\',fechaId:\'' + f.id + '\'})">Guías</button><button class="btn chico" onclick="ir(\'mails\',{tab:\'enviar\',fechaId:\'' + f.id + '\'})">Mandar mail</button>' +
+        (f.certificado === 'Salvarte' ? '<button class="btn chico" onclick="ir(\'documentos\',{tab:\'certificados\',fechaId:\'' + f.id + '\'})">Certificados Salvarte</button>' : '<button class="btn chico" onclick="ir(\'aces\',\'' + f.id + '\')">Pasar a ACES</button>') +
+        '<button class="btn chico" onclick="exportarInscriptos()">Exportar planilla</button><button class="btn chico" onclick="modalLink(\'' + f.id + '\')">Otros links</button>' : '') + '</div></div>';
 
     var conf = d.filas.filter(function (x) { return x.estado === 'Confirmada'; });
     var esp = d.filas.filter(function (x) { return x.estado === 'Lista de espera'; });
